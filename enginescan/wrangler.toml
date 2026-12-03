@@ -1,0 +1,17 @@
+# EngineScan on Cloudflare Pages (free plan): the site in public/, the API in functions/.
+name = "enginescan"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "public"
+
+[vars]
+# Claude model for the AI chat. claude-haiku-5-5 costs about 40x less if you need to cut costs.
+ANTHROPIC_MODEL = "claude-opus-5-5"
+# Most AI chat turns per day (UTC). About $0.02 a turn, so 300 is roughly $6 (about 60 MAD) a day at most.
+DAILY_CHAT_LIMIT = "300"
+DAILY_LOOKUP_LIMIT = "500"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "enginescan"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

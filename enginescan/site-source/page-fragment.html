@@ -1,0 +1,629 @@
+<title>EngineScan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Vérifiez une annonce de véhicule d’occasion avant de vous déplacer ou de payer.">
+<style>
+:root{color-scheme:light dark;--sky:#9cc9e6;--paper:#f6f8f4;--ink:#102236;--sub:#374d60;--accent:#a63811;--orange:#f96d35;--line:#718694;--soft:#e7eff3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sky:#101f2e;--paper:#172a3a;--ink:#e8f3fa;--sub:#b6cad9;--accent:#ffab85;--line:#68839a;--soft:#20384b}}:root[data-theme=dark]{--sky:#101f2e;--paper:#172a3a;--ink:#e8f3fa;--sub:#b6cad9;--accent:#ffab85;--line:#68839a;--soft:#20384b;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:58rem;margin:auto;padding:1rem max(1rem,env(safe-area-inset-right)) 3rem max(1rem,env(safe-area-inset-left));display:grid;gap:1.4rem}.top,.actions,.chips{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.top{justify-content:space-between}.eyebrow,.tag{font:700 .78rem/1.25 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}.title{font:italic 950 clamp(2.25rem,10.5vw,7rem)/.95 Impact,'Arial Narrow',system-ui,sans-serif;letter-spacing:-.045em;margin:.5rem 0}.title span{color:var(--accent)}.stripe{height:.9rem;background:linear-gradient(165deg,transparent 32%,var(--orange) 33% 66%,var(--ink) 67%);margin:.6rem 0 1rem}.panel{background:var(--paper);border:1px solid var(--ink);border-radius:.3rem;padding:clamp(.85rem,3vw,1.7rem);box-shadow:4px 4px var(--ink);min-width:0}h2,h3,p{margin:0 0 .65rem}h3{font-size:1rem}.next-card{grid-column:1/-1;border-left:.35rem solid var(--orange)}h2{font-size:1.4rem;line-height:1.15}.muted,small{color:var(--sub)}small{display:block}.tag{display:inline-block;background:var(--ink);color:var(--paper);padding:.3rem .55rem;margin-bottom:.75rem;transform:skew(-8deg)}fieldset{border:0;margin:0;padding:0;min-inline-size:0}legend,label{font-weight:700}input,textarea,select,button{font:inherit}input:not([type=radio]),textarea,select{width:100%;min-width:0;display:block;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:.3rem;padding:.58rem;margin:.25rem 0}textarea{min-height:7.5rem;resize:vertical}button,.chips label{min-height:2.75rem;border:1px solid var(--ink);border-radius:.2rem;background:var(--paper);color:var(--ink);padding:.45rem .75rem;cursor:pointer;font-weight:700;display:inline-flex;align-items:center}.chips label{background:var(--soft);gap:.4rem;white-space:nowrap}.chips input{margin:0;accent-color:var(--accent)}.chips label:has(:checked),button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.primary{background:var(--orange);color:#111b26;border-width:2px}.formgrid,.reportgrid,.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1.15rem}.formgrid{grid-template-columns:1.15fr .75fr 1.3fr}.field{margin:.85rem 0}.field>*{min-width:0}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.error{color:var(--accent);font-weight:750}.pill{display:inline-block;background:var(--soft);border-left:.35rem solid var(--orange);padding:.45rem .65rem;margin:.2rem 0 .65rem}.card{padding:.7rem;background:var(--soft);border-radius:.25rem}.card ul{padding-left:1.25rem;margin:0}.card li+li{margin-top:.4rem}details{margin:1rem 0}summary{cursor:pointer;font-weight:700}#status,#copy-status{min-height:1.5em;margin:.55rem 0 0}output{display:block}#chat-log li{white-space:pre-line;margin:.7rem 0}[hidden]{display:none!important}@media(max-width:36rem){.formgrid{grid-template-columns:1fr 1fr}.formgrid>div:last-child{grid-column:1/-1}.reportgrid{grid-template-columns:1fr}.plans{grid-template-columns:1fr 1fr}}@media(max-width:22rem){.formgrid,.plans{grid-template-columns:1fr}}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+
+<main>
+<header>
+<div class="top"><span class="eyebrow" data-t="mark"></span><div role="group" aria-label="Langue / Language"><button type="button" id="fr" lang="fr" aria-pressed="true">FR</button> <button type="button" id="en" lang="en" aria-pressed="false">EN</button></div></div>
+<h1 class="title">Engine<span>Scan</span></h1><div class="stripe" aria-hidden="true"></div>
+<p data-t="tagline"></p>
+</header>
+<form id="form" class="panel" novalidate>
+<h2 class="tag" data-t="formTitle"></h2>
+<fieldset><legend data-t="type"></legend><div class="chips" id="types"></div></fieldset>
+<div class="field"><label for="listing" data-t="listing"></label><textarea id="listing" maxlength="8000" aria-describedby="ad-hint" required></textarea><small id="ad-hint" data-t="adHint"></small></div>
+<div class="formgrid"><div><label for="price" data-t="price"></label><input id="price" maxlength="18" inputmode="decimal" type="text" autocomplete="off"></div>
+<div><label for="currency" data-t="currency"></label><select id="currency"></select></div>
+<div><label for="country" data-t="market"></label><input id="country" type="text" maxlength="80" autocomplete="off" list="market-options" aria-describedby="market-hint"><datalist id="market-options"><option value="France"></option><option value="Allemagne"></option><option value="États-Unis"></option><option value="Maroc"></option><option value="United States"></option></datalist><small id="market-hint" data-t="marketHint"></small></div></div>
+<details id="compare-options"><summary data-t="compare"></summary><div class="field"><label for="comparables" data-t="comparables"></label><textarea id="comparables" maxlength="250" rows="3" aria-describedby="comp-hint"></textarea><small id="comp-hint" data-t="compHint"></small></div></details>
+<div class="actions"><button type="submit" class="primary" data-t="go"></button><button id="example" type="button" data-t="example"></button><button id="clear" type="button" data-t="clear"></button></div>
+<p id="status" role="status" aria-atomic="true"></p>
+</form>
+<section id="report" class="panel" aria-labelledby="report-title" hidden>
+<h2 id="report-title" tabindex="-1" data-t="report"></h2><div id="results"></div>
+<div class="actions"><button type="button" class="primary" id="copy-seller" data-t="copySeller"></button><button type="button" id="copy" data-t="copy"></button></div>
+<p id="copy-status" role="status"></p><textarea id="copy-text" readonly hidden data-aria="copy"></textarea>
+<details id="pilot-feedback" hidden><summary id="pilot-q"></summary>
+<p class="muted" data-t="pilotPrivacy"></p>
+<div class="actions"><button type="button" id="pilot-yes" data-t="pilotYes"></button><button type="button" id="pilot-no" data-t="pilotNo"></button></div>
+<label for="pilot-answer" data-t="pilotAnswer" id="pilot-label" hidden></label>
+<textarea id="pilot-answer" rows="2" readonly hidden></textarea>
+<p id="pilot-status" role="status"></p>
+<div id="pt-email" hidden><label for="pt-email-in" id="pt-email-lbl"></label><input type="email" id="pt-email-in" autocomplete="email" maxlength="200" placeholder="vous@exemple.com"><div class="actions"><button type="button" class="primary" id="pt-email-save"></button></div><p id="pt-email-status" role="status"></p></div></details>
+</section>
+<section class="panel" aria-labelledby="chat-title" id="chat">
+<h2 id="chat-title" class="tag" data-t="chatTitle"></h2>
+<p class="muted" data-t="chatExplain"></p>
+<p id="chat-status" role="status" aria-live="polite"></p>
+<div class="actions"><button id="chat-start" type="button" class="primary" data-t="chatStart" disabled></button></div>
+<ol id="chat-log" aria-live="polite" aria-relevant="additions"></ol>
+<form id="chat-answer-form" hidden>
+<label for="chat-answer" data-t="chatAnswer"></label><input type="text" id="chat-answer" maxlength="600" autocomplete="off">
+<div class="actions"><button id="chat-send" type="submit" data-t="chatSend"></button><button id="chat-finish" type="button" data-t="chatFinish"></button></div>
+</form></section>
+<section class="panel" aria-labelledby="prices-title"><h2 id="prices-title" class="tag" data-t="pilotTitle"></h2>
+<div class="plans"><div class="card"><h3 data-t="pilotFree"></h3><p class="muted" data-t="pilotFreeAbout"></p></div>
+<div class="card"><h3 data-t="paid"></h3><p class="muted" data-t="pilotPaidAbout"></p></div></div>
+<p class="muted" data-t="pilotNote"></p>
+</section>
+<section class="panel" id="pt-score" hidden aria-labelledby="pt-score-title">
+<h2 id="pt-score-title" class="tag"></h2>
+<p class="muted" id="pt-score-sub"></p>
+<div class="plans" id="pt-tiles"></div>
+<p class="muted" id="pt-score-guide"></p>
+<div style="overflow-x:auto"><table id="pt-table" style="width:100%;border-collapse:collapse;font-size:.9rem"></table></div>
+<div class="actions"><button type="button" id="pt-copy"></button></div><p id="pt-copy-status" role="status"></p>
+</section>
+<noscript>Activez JavaScript pour utiliser EngineScan. / Enable JavaScript to use EngineScan.</noscript>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const CURRENCIES=['EUR','USD','GBP','MAD','AED','CAD','AUD','CHF'];
+const L={
+fr:{importMarket:'Le lien et le marché choisi ne correspondent pas. Vérifiez le pays ou laissez-le vide.',importSource:'Ouvrir l’annonce source',importWait:'Recherche de l’annonce…',importMiss:'Impossible de lire cette annonce à partir du lien. Collez le titre et la description pour continuer.',pilotTitle:'Tarif à tester',pilotFree:'Premier scan gratuit, sans compte',pilotFreeAbout:'Le scanner actuel reste gratuit pendant le test.',pilotPaidAbout:'Prix envisagé pour un deuxième rapport avec de vraies annonces comparables et leurs liens. Cette option n’est pas encore disponible.',pilotNote:'Aucune carte demandée. Aucun paiement ni abonnement.',pilotQuestion:'Paieriez-vous {p} pour un deuxième rapport avec de vraies annonces comparables ?',pilotPrivacy:'Votre réponse est enregistrée sans votre nom, avec le type de véhicule, pour nous aider à fixer le prix. Le texte de l’annonce n’est pas enregistré.',pilotYes:'Oui, à 4,99 €',pilotNo:'Non, pas à ce prix',pilotAnswer:'Votre réponse à partager',pilotCopied:'Merci, votre réponse est enregistrée.',pilotManual:'Vous pouvez copier votre réponse dans le champ ci-dessus.',chatTitle:'Assistant IA',chatExplain:'Il part de l’annonce, pose une question à la fois et prépare les questions pour le vendeur. Ne collez pas de données personnelles : le texte utilisé est envoyé au service d’IA si vous lancez la conversation.',chatStart:'Démarrer la discussion',chatAnswer:'Votre réponse',chatSend:'Envoyer',chatFinish:'Préparer le bilan',chatCheck:'Vérification de la disponibilité…',chatOff:'Assistant IA pas encore connecté. Le scanner classique fonctionne ci-dessus.',chatWait:'L’assistant prépare sa réponse…',chatError:'Impossible de joindre l’assistant. Réessayez, ou utilisez le scanner classique.',chatListing:'Collez d’abord le texte de l’annonce (20 caractères minimum).',chatBuyer:'Vous',chatBot:'EngineScan',chatUnknown:'À confirmer',chatSeller:'À demander au vendeur',chatFresh:'L’annonce a changé. Démarrez une nouvelle discussion.',mark:'Véhicules d’occasion • Avant achat',tagline:'Collez une annonce. Repérez les points à vérifier, préparez vos questions et comparez le prix si vous avez des annonces similaires.',
+formTitle:'Fiche de contrôle',type:'Type de véhicule',types:['Voiture','Moto','Motocross','Jet-ski','Buggy / SSV','Quad','Scooter','Bateau','Utilitaire / camion','Détection auto / autre','Vélo','Vélo électrique','Trottinette électrique','Camping-car / caravane','Motoneige'],listing:'Annonce',adHint:'Collez le titre et la description sans coordonnées personnelles. Si vous collez un lien pris en charge, seul le lien nettoyé sert à chercher l’annonce.',price:'Prix demandé (facultatif)',currency:'Devise',market:'Pays ou marché (facultatif)',marketHint:'Le repère de prix automatique arrive bientôt. En attendant, ajoutez quelques prix comparables ci-dessous.',marketLoading:'Recherche du repère de marché…',marketNoMatch:'Pas de repère automatique fiable pour ce modèle, cette année et ce kilométrage. Vous pouvez ajouter vos comparables.',marketUnavailable:'Pas encore de repère de prix automatique. Ajoutez 3 à 10 prix comparables pour situer cette annonce.',marketMedian:'Prix médian demandé',marketAverage:'Prix moyen demandé',marketMiles:'Kilométrage moyen du groupe',marketUSLimit:'Moyenne nationale par modèle et année, tous États et toutes finitions. Le kilométrage affiché décrit le groupe, pas une sélection autour de votre annonce. Ce ne sont pas des prix de vente.',marketCount:'annonces agrégées',marketKm:'Kilométrage médian du groupe',marketLimit:'Repère national pour ce modèle et cette année, toutes finitions. Le kilométrage affiché décrit le groupe, pas une sélection autour de votre annonce. Ce ne sont pas des prix de vente.',marketCountry:'Pour chercher un repère automatique, indiquez le marché : France, États-Unis ou Allemagne.',compare:'Ajouter des prix comparables (facultatif)',comparables:'Un prix par ligne',compHint:'3 à 10 annonces réelles : même modèle, état, marché et devise. N’incluez pas le véhicule analysé. Exemple : 9500.',go:'Lancer le contrôle',example:'Voir un exemple',clear:'Effacer',report:'Rapport EngineScan',demo:'EXEMPLE FICTIF',copy:'Copier le rapport',copied:'Rapport copié.',manual:'Copie automatique indisponible. Copiez le texte ci-dessous.',plans:'Offre prévue',free:'Premier contrôle gratuit',full:'Un rapport complet pour essayer.',paid:'4,99 € par scan',paidAbout:'Pour une annonce de plus.',unlimited:'18 € / mois · scans illimités',copySeller:'Copier le message au vendeur',sellerHello:'Bonjour, votre annonce m’intéresse. Avant de me déplacer, j’aurais quelques questions :',sellerThanks:'Merci !',next:'À faire en premier',mentioned:'Dans l’annonce',notMentioned:'Non repéré dans l’annonce',notActive:'Paiement et limite de gratuité non activés dans ce prototype.',short:'Ajoutez au moins 20 caractères de description.',linkOnly:'Le lien seul ne suffit pas. Copiez le titre et la description, avec le modèle et le kilométrage ou les heures.',badPrice:'Entrez un prix supérieur à zéro. Exemple : 9500 ou 9 500,50.',badComp:'Entrez de 3 à 10 prix valides, un par ligne.',ready:'Rapport prêt.',reset:'Formulaire et rapport effacés.',stale:'Des champs ont changé. Relancez le contrôle pour actualiser le rapport.',facts:'Repéré dans le texte',typeMismatch:v=>'Le texte évoque plutôt « '+v+' ». Vérifiez la catégorie choisie avant de vous fier à la liste de contrôles.',year:'Année mentionnée',usage:'Kilométrage ou heures',unknown:'Introuvable',bikeBattery:'Batterie : que dit le diagnostic écrit ? Demandez la date, la capacité restante et le coût d’un remplacement compatible.',bikeDiag:'Le diagnostic est mentionné, mais l’annonce ne donne pas de pourcentage de capacité restante à confirmer.',bikeSeen:v=>'Capacité restante annoncée : '+v+' % (à confirmer avec le rapport de diagnostic).',bikeCharger:'Le chargeur compatible avec cette batterie et les clés sont-ils fournis ?',bikeDocs:'Puis-je voir la preuve d’achat et vérifier le numéro de cadre et le marquage ?',bikeMissing:'Batterie : aucun résultat de diagnostic repéré dans l’annonce.',bikeUse:'Depuis quand le vélo est-il utilisé et à quelle fréquence ?',flags:'Points de vigilance',questions:'À demander au vendeur',inspect:'À vérifier avant de payer',marketTitle:'Comparaison de prix',noMarket:'Pas d’estimation : aucun prix comparable fourni.',noMarketMA:'Pas encore de prix automatiques pour le Maroc. Collez 3 à 10 prix d’annonces similaires (Avito, Moteur.ma) dans « Ajouter des prix comparables » pour savoir si ce prix est normal.',lowPrice:n=>`Prix environ ${n} % sous les annonces comparables. Un prix trop bas est un signe d’arnaque fréquent : ne versez rien avant d’avoir vu le véhicule et ses papiers.`,noFlags:'Aucun des signaux recherchés n’a été repéré dans le texte. Ce n’est pas une garantie.',marketDetail:(n,lo,hi,med)=>`${n} prix fournis : de ${lo} à ${hi}. Médiane : ${med}.`,delta:(n)=>n===0?'Le prix demandé correspond à la médiane (à 1 % près).':`Prix demandé : environ ${Math.abs(n)} % ${n>0?'au-dessus':'en dessous'} de la médiane.`,asked:'Prix demandé',fine:'Contrôle automatique du texte, limité à certains signaux. Sans vérification des annonces comparables ni inspection du véhicule. Les prix affichés sont des prix demandés, pas des ventes confirmées.',askDocs:'Pouvez-vous montrer les preuves d’entretien, le numéro de série et les papiers du véhicule ?',askYear:'Quelle est l’année exacte et quelle est la version du modèle ?',askUsage:'Quel est le kilométrage ou le nombre d’heures exact, avec justificatif ?',askTest:'Peut-on voir le véhicule et organiser un essai ou une inspection indépendante avant tout paiement ?',
+risk:['Un acompte, une réservation payante ou un paiement à l’avance est mentionné. Clarifiez les conditions et ne versez rien avant vérification.','Le texte mentionne une restriction sur l’essai ou une vente exclusivement à distance. Demandez une inspection indépendante.','Une absence de papiers ou de justificatifs est mentionnée. Vérifiez les documents avant de payer.','Des dommages ou un problème sont mentionnés. Demandez des photos précises et un devis indépendant.','Le texte évoque une vente urgente, du cash uniquement ou un prix ferme. Ne vous laissez pas presser.','Les papiers ne sont pas prêts (carte grise ou mutation « en cours »). Ne payez rien tant que la carte grise n’est pas au nom du vendeur et que la mutation ne peut pas se faire le jour de la vente.','Import ou dédouanement mentionné. Demandez la quittance de dédouanement et vérifiez que le numéro de châssis (VIN) est le même sur le véhicule, la carte grise et les papiers de douane.','Pas d’historique d’entretien. Sur un véhicule récent ou puissant, c’est un gros risque : demandez les factures ou faites vérifier l’historique chez le concessionnaire avec le numéro de châssis.','Crédit, leasing ou gage mentionné. Exigez un certificat de non-gage (mainlevée) avant de payer, sinon le véhicule peut encore appartenir à la banque.','Vendeur à l’étranger, transporteur ou transfert d’argent (Western Union, Cash Plus…) : c’est le schéma d’arnaque le plus courant. Ne payez jamais à distance un véhicule que vous n’avez pas vu.','Vente par procuration : vérifiez que la procuration est légalisée, récente et qu’elle autorise bien la vente. Idéalement, parlez au propriétaire inscrit sur la carte grise.'],
+checks:[['Vérifiez l’historique, les papiers et le numéro de série. Faites inspecter freinage, corrosion, transmission et traces de choc.'],['Inspectez pneus, fourche, freins, transmission et traces de chute.'],['Vérifiez le nombre d’heures, l’historique du moteur et l’état du cadre et des suspensions.'],['Vérifiez les heures, la coque, la turbine et les traces de corrosion.','Demandez un essai encadré et les justificatifs d’entretien propres au modèle et à l’année. Vérifiez les papiers de la remorque si incluse.'],['Vérifiez le châssis, les transmissions, le refroidissement et les traces d’immersion.'],['Vérifiez le cadre, les roues, les articulations et les traces de boue ou d’eau anormales.'],['Vérifiez les freins, les pneus, la batterie, le numéro de série et la transmission.'],['Faites inspecter coque, tableau arrière et propulsion. Vérifiez les heures et les papiers.'],['Vérifiez la charge utile, le châssis, l’entretien et l’ancienne utilisation professionnelle.'],['Demandez le modèle précis, ses papiers et son historique. Faites vérifier l’état par un spécialiste adapté.'],['Inspectez le cadre, la fourche, les freins, les roues et la transmission. Vérifiez la taille du cadre lors d’un essai.'],['Essayez l’assistance en charge. Vérifiez cadre, freins, roues, chargeur et fixation de la batterie. Faites contrôler la batterie par un atelier si le diagnostic n’est pas disponible.'],['Vérifiez le jeu dans la potence, le verrou de pliage, les freins, le chargeur et l’état réel de la batterie.'],['Demandez un contrôle d’humidité, vérifiez les papiers, la charge utile, le chauffage et les installations de gaz et d’eau.'],['Vérifiez chenille, glissières, skis, démarrage à froid et historique d’entretien.']]},
+en:{importMarket:'The link and selected market do not match. Check the country or leave it blank.',importSource:'Open source listing',importWait:'Looking up the listing…',importMiss:'Could not read this listing from its link. Paste the title and description to continue.',pilotTitle:'Pricing pilot',pilotFree:'First scan free, no account',pilotFreeAbout:'The current scanner stays free during the pilot.',pilotPaidAbout:'Proposed price for a second report with real comparable listings and their links. This option is not available yet.',pilotNote:'No card, payment or subscription.',pilotQuestion:'Would you pay {p} for a second report with real comparable listings?',pilotPrivacy:'Your answer is saved without your name, with the vehicle type, to help us set the price. The listing text is not saved.',pilotYes:'Yes, at €4.99',pilotNo:'No, not at that price',pilotAnswer:'Your answer to share',pilotCopied:'Thanks, your answer is saved.',pilotManual:'Copy your answer from the field above.',chatTitle:'AI assistant',chatExplain:'Start with the listing, then answer one question at a time to prepare questions for the seller. Remove personal details: starting the chat sends the relevant text to the AI service.',chatStart:'Start a conversation',chatAnswer:'Your answer',chatSend:'Send',chatFinish:'Prepare the summary',chatCheck:'Checking availability…',chatOff:'AI assistant is not connected yet. The regular scanner still works above.',chatWait:'The assistant is preparing its reply…',chatError:'The assistant could not be reached. Retry or use the regular scanner.',chatListing:'Paste the listing first (at least 20 characters).',chatBuyer:'You',chatBot:'EngineScan',chatUnknown:'Still to confirm',chatSeller:'Ask the seller',chatFresh:'The listing changed. Start a new conversation.',mark:'Used vehicles • Before you buy',tagline:'Paste a listing. Find things to check, prepare questions for the seller, and compare the asking price if you have similar listings.',
+formTitle:'Listing check',type:'Vehicle type',types:['Car','Motorbike','Motocross','Jet ski','Buggy / SxS','Quad / ATV','Scooter','Boat','Van / truck','Auto-detect / other','Bicycle','E-bike','Electric kick scooter','Motorhome / caravan','Snowmobile'],listing:'Listing',adHint:'Paste the listing title and description without contact details. If you paste a supported link, only the cleaned link is sent to look up the listing.',price:'Asking price (optional)',currency:'Currency',market:'Country or market (optional)',marketHint:'Automatic price benchmarks are coming soon. Until then, add a few comparable prices below.',marketLoading:'Looking up the market benchmark…',marketNoMatch:'No reliable automatic benchmark for this model, year and mileage. You can add your own comparables.',marketUnavailable:'No automatic price benchmark yet. Add 3 to 10 comparable prices to see where this listing sits.',marketMedian:'Median asking price',marketAverage:'Average asking price',marketMiles:'Average group mileage',marketUSLimit:'National average by model and year, all states and trims. Group mileage is descriptive, not a filter on this listing. These are asking prices, not completed sales.',marketCount:'aggregated listings',marketKm:'Group median mileage',marketLimit:'National benchmark for this model and year, all trims. Group mileage is descriptive, not a filter on this listing. These are asking prices, not completed sales.',marketCountry:'For an automatic benchmark, set the market to France, the United States or Germany.',compare:'Add comparable prices (optional)',comparables:'One price per line',compHint:'3 to 10 real listings: same model, condition, market and currency. Exclude the listing being checked. Example: 9500.',go:'Run the check',example:'View an example',clear:'Clear',report:'EngineScan report',demo:'FICTIONAL EXAMPLE',copy:'Copy report',copied:'Report copied.',manual:'Automatic copying is unavailable. Copy the text below.',plans:'Planned offer',free:'First full check free',full:'One complete report to try it.',paid:'€4.99 per scan',paidAbout:'For one more listing.',unlimited:'€18 / month · unlimited scans',copySeller:'Copy the seller message',sellerHello:'Hi, I’m interested in your listing. Before coming to see it, could I ask a few questions?',sellerThanks:'Thanks!',next:'Do this first',mentioned:'In the listing',notMentioned:'Not found in the listing',notActive:'Payments and the free-check limit are not active in this prototype.',short:'Add at least 20 characters of description.',linkOnly:'A link alone isn’t enough. Copy the title and description, including the model and mileage or engine hours.',badPrice:'Enter a price above zero, such as 9500 or 9,500.50.',badComp:'Enter 3 to 10 valid prices, one per line.',ready:'Report ready.',reset:'Form and report cleared.',stale:'The form changed. Run the check again to update the report.',facts:'Found in the listing',typeMismatch:v=>'The text suggests “'+v+'”. Verify the selected category before relying on the checklist.',year:'Year mentioned',usage:'Mileage or hours',unknown:'Not found',bikeBattery:'Battery: what does the written diagnostic say? Ask for the date, remaining capacity and a compatible replacement quote.',bikeDiag:'A diagnostic is mentioned, but no remaining-capacity percentage was found.',bikeSeen:v=>'Claimed remaining capacity: '+v+'% (confirm against the written diagnostic).',bikeCharger:'Are the matching charger and battery keys included?',bikeDocs:'Can I see the purchase receipt and verify the frame number and any ownership marking?',bikeMissing:'Battery: no diagnostic result found in the listing.',bikeUse:'When did you get the bike, and how often was it used?',flags:'Things to watch',questions:'Ask the seller',inspect:'Check before paying',marketTitle:'Price comparison',noMarket:'No estimate: no comparable prices supplied.',noMarketMA:'No automatic prices for Morocco yet. Paste 3 to 10 prices of similar ads (Avito, Moteur.ma) in “Add comparable prices” to see whether this price is normal.',lowPrice:n=>`Price about ${n}% below the comparable ads. A price that is too low is a common scam sign: pay nothing before seeing the vehicle and its papers.`,noFlags:'None of the signals checked for were found in the listing. This is not a guarantee.',marketDetail:(n,lo,hi,med)=>`${n} supplied prices: ${lo} to ${hi}. Median: ${med}.`,delta:(n)=>n===0?'The asking price is within 1% of the median.':`Asking price: about ${Math.abs(n)}% ${n>0?'above':'below'} the median.`,asked:'Asking price',fine:'Automated text check for selected signals only. No verification of comparable listings or vehicle inspection. Displayed prices are asking prices, not verified sales.',askDocs:'Can you show service records, the serial number and ownership papers?',askYear:'What is the exact model year and trim?',askUsage:'What is the exact mileage or engine-hour reading, and can you show proof?',askTest:'Can I see the vehicle and arrange a test or independent inspection before paying?',
+risk:['A deposit, paid reservation or upfront payment is mentioned. Clarify terms and do not pay before verifying the vehicle and seller.','The listing mentions a test restriction or remote-only sale. Ask for an independent inspection.','Missing papers or records are mentioned. Verify the documents before paying.','Damage or a problem is mentioned. Ask for detailed photos and an independent quote.','The listing mentions urgency, cash only or a firm price. Do not let it rush your decision.','The papers are not ready (registration or transfer “in progress”). Pay nothing until the registration is in the seller’s name and the transfer can be done on the day of sale.','Import or customs clearance is mentioned. Ask for the customs clearance receipt and check that the chassis number (VIN) matches on the vehicle, the registration and the customs papers.','No service history. On a recent or powerful vehicle this is a big risk: ask for invoices or have a dealer check the history with the chassis number.','A loan, lease or lien (gage) is mentioned. Get a lien-release certificate before paying, or the vehicle may still belong to the bank.','Seller abroad, shipping company or money transfer (Western Union, Cash Plus…): this is the most common scam pattern. Never pay remotely for a vehicle you have not seen.','Sale by power of attorney (procuration): check that it is certified, recent and allows the sale. Ideally, speak to the owner named on the registration.'],
+checks:[['Verify history, ownership documents and the serial number. Have brakes, corrosion, transmission and signs of impact inspected.'],['Inspect tyres, forks, brakes, drivetrain and signs of a drop.'],['Verify engine hours, rebuild history, frame and suspension condition.'],['Check engine hours, hull, pump and signs of corrosion.','Request a supervised test and service records for this model and year. Verify trailer papers if included.'],['Check the chassis, drivetrain, cooling system and signs of water ingress.'],['Check the frame, wheels, joints and unexpected signs of mud or water ingress.'],['Check brakes, tyres, battery, serial number and transmission.'],['Have the hull, transom and propulsion inspected. Verify hours and documents.'],['Check payload rating, chassis, service history and previous commercial use.'],['Request exact model, papers and history. Have its condition checked by a suitable specialist.'],['Inspect frame, fork, brakes, wheels and drivetrain. Check that the frame fits during a test ride.'],['Try the motor assistance under load. Inspect frame, brakes, wheels, charger and battery mount. Have a shop check the battery if the diagnostic is unavailable.'],['Check stem play, folding latch, brakes, charger and actual battery condition.'],['Ask for a moisture test. Check paperwork, payload, heating, gas and water systems.'],['Check track, slides, skis, cold starting and service history.']]}
+};
+const RULE_TEXT=[s=>s.replace(/\b(?:aucun acompte|sans acompte requis|no deposit required|no upfront payment)\b/gi, ' '),s=>s,s=>s,s=>s.replace(/\b(?:aucun(?:e)?|pas de|no)\s+(?:rayures?|cracks?|fissures?|corrosion|scratches|leaks?|fuites?)\b/gi,' '),s=>s,s=>s,s=>s,s=>s,s=>s,s=>s,s=>s];
+const RULES=[/\b(?:acompte|arrhes|deposit|upfront|advance payment|paiement d avance)\b/i,/\b(?:pas d essai|aucun essai|no test(?: ride| drive)?|livraison uniquement|shipping only|no viewing|pas de visite)\b/i,/\b(?:sans papiers|pas de papiers|no papers|no title|missing title|sans carte grise|no service records|sans facture)\b/i,/\b(?:rayures?|cracks?|fissures?|corrosion|accidentee?s?|accident damage|scratches|leak|fuite|does not start|ne demarre pas|moteur hs|non roulant)\b/i,/\b(?:urgent|asap|cash only|especes uniquement|prix ferme|price firm|firm price)\b/i,/\b(?:papiers? en cours|carte grise en cours|mutation en cours|mutation (?:pas|non) faite|papers? (?:pending|in progress)|registration (?:pending|in progress)|title pending)\b/i,/\b(?:dedouane\w*|a dedouaner|douanes?|importee?s?|import(?:ed)?|plaques? etrangeres?|immatriculation etrangere|foreign plates?|customs)\b/i,/\b(?:pas d historique|sans historique|aucun historique|pas de carnet|sans carnet|carnet perdu|no (?:service )?history|without service history|historique (?:non|pas) disponible)\b/i,/\b(?:gage|gagee?|credit en cours|reste (?:du|de) credit|reprise (?:de |du )?credit|leasing|lld|loa|financement en cours|outstanding finance|on finance|finance outstanding|under lease)\b/i,/\b(?:western union|moneygram|cash plus|wafacash|mandat cash|vendeur (?:est )?a l etranger|proprietaire (?:est )?a l etranger|je suis a l etranger|seller (?:is )?abroad|owner (?:is )?abroad|par transporteur|transporteur|shipping company|virement avant (?:envoi|livraison)|paiement avant (?:envoi|livraison)|payment before (?:delivery|shipping))\b/i,/\b(?:procuration|power of attorney)\b/i];
+const DEMO={type:3,listing:'Sea-Doo RXP-X 300, 2019, 85 heures. Rayures sous la coque. Pas d’essai sans acompte.',price:'9500',currency:'EUR',country:'Espagne',comp:'8800\n9900\n10500',demo:true};
+let lang='fr', current=null, state=null, generation=0, pickedType=false;
+try{lang=localStorage.getItem('enginescan.lang')||((navigator.language||'').startsWith('fr')?'fr':'en')}catch{}
+if(!L[lang])lang='fr';
+const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
+function money(raw){
+  let v=raw.trim().replace(/[\u00a0\u202f]/g,' ');
+  if(!v||!/^[0-9., ]+$/.test(v))return null;
+  if(/^\d{1,3}( \d{3})+(?:[.,]\d{1,2})?$/.test(v))v=v.replace(/ /g,'');
+  else if(v.includes(' '))return null;
+  if(/^\d{1,3}(,\d{3})+(?:\.\d{1,2})?$/.test(v))v=v.replace(/,/g,'');
+  else if(/^\d{1,3}(\.\d{3})+(?:,\d{1,2})?$/.test(v))v=v.replace(/\./g,'').replace(',','.');
+  else if(/^\d+(?:,\d{1,2})?$/.test(v))v=v.replace(',','.');
+  if(!/^\d+(?:\.\d{1,2})?$/.test(v))return null;
+  const n=Number(v);return Number.isFinite(n)&&n>0&&n<=1e9?n:null;
+}
+const TYPE_HINTS=[
+ [12,/\b(?:trottinettes?(?: electriques?)?|electric (?:kick )?scooters?|kick scooters?)\b/],
+ [13,/\b(?:camping[ -]cars?|caravanes?|caravans?|motorhomes?)\b/],
+ [14,/\b(?:motoneiges?|snowmobiles?|ski[ -]doo)\b/],
+ [3,/\b(?:moto[ -]?marines?|jets?[ -]?skis?|sea[ -]?doo|personal watercraft|waverunner)\b/],
+ [11,/\b(?:velos? electriques?|electric (?:bikes?|bicycles?)|e[- ]?bikes?|elops[ -]?(?:500|900|920|940)e|vae|vttae|vtt electrique|electric mountain bike)\b/],
+ [10,/\b(?:velos?|vtt(?! a moteur)|bicycles?|road bikes?|mountain bikes?)\b/],
+ [2,/\b(?:motocross|dirt bikes?|cross bike)\b/],
+ [4,/\b(?:buggys?|buggies|side[ -]by[ -]side|ssv|sxs|polaris rzr|can[ -]am maverick)\b/],
+ [5,/\b(?:quads?|atvs?|vtt a moteur)\b/],
+ [8,/\b(?:utilitaires?|camions?|fourgon(?:nette)?s?|cargo vans?|trucks?|fourgons|renault trafic|ford transit|mercedes sprinter)\b/],
+ [7,/\b(?:bateaux?|vedettes?|voiliers?|sailboats?|boats?|yachts?|merry fisher|beneteau antares)\b/],
+ [6,/\b(?:scooters?|mobylette|yamaha xmax|vespa)\b/],
+ [1,/\b(?:motos?|motorcycles?|motorbikes?|honda cb[ -]?500f|yamaha mt[ -]?07|cbr ?\d{3,4}\w*|gsx ?r|ninja|z ?[6-9]00|z1000|mt[ -]?0?9|mt[ -]?10|duke|hayabusa|africa twin|r ?1200 ?gs|r ?1250 ?gs|harley(?: davidson)?|ducati|triumph)\b/],
+ [0,/\b(?:voitures?|automobiles?|berlines?|hatchbacks?|sedans?|honda civic|renault clio|peugeot 208|toyota yaris|volkswagen golf|audi|bmw|mercedes(?: benz)?|volkswagen|vw|peugeot|renault|dacia|citroen|toyota|hyundai|kia|fiat|ford|skoda|cupra|porsche|land rover|range rover|nissan|opel|tesla|volvo|mazda|mitsubishi|jeep|chevrolet|alfa romeo|mini cooper|lexus|jaguar|maserati|ferrari|lamborghini|suv|4x4|rs ?[3-7]|amg|golf [5-8]|clio [2-5]|logan|sandero|duster|tucson|sportage|corolla)\b/]
+];
+function identifyType(text){return TYPE_HINTS.find(([,pattern])=>pattern.test(text))?.[0]??null}
+const LISTING_LINK=/(?:https?:\/\/|www\.)[^\s<>"“”]+|(?:[a-z0-9-]+\.)+[a-z]{2,24}\/[^\s<>"“”]+/gi;
+function importCandidate(raw){
+ const t=raw.trim();if(t.length>1200||/\s/.test(t)||!t)return null;
+ let u;try{u=new URL(t.includes('://')?t:'https://'+t)}catch{return null}
+ if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
+ const h=u.hostname.replace(/^www\./,'');
+ if(h==='leboncoin.fr' && /^\/ad\/voitures\/\d{5,20}\/?$/.test(u.pathname) || h==='lacentrale.fr' && /^\/auto-occasion-annonce-\d{5,20}\.html$/.test(u.pathname)){u.search='';}
+ else if(h==='suchen.mobile.de'||h==='mobile.de'){
+  if(u.pathname==='/fahrzeuge/details.html'&&u.searchParams.getAll('id').length===1&&/^\d{3,20}$/.test(u.searchParams.get('id')))u.search='?id='+u.searchParams.get('id');
+  else if(/^\/auto-inserat\/[^/]+\/\d{3,20}\.html$/.test(u.pathname))u.search='';
+  else return null;
+ }else return null;
+ u.hash='';return u.href;
+}
+function inspect(data){
+  const listing=data.listing.replace(LISTING_LINK,' ').trim();
+  const text=clean(listing), price=money(data.price);
+  if(text.length<20)return {error:listing===data.listing.trim()?'short':'linkOnly',field:'listing'};
+  if(data.price.trim()&&price===null)return {error:'badPrice',field:'price'};
+  const vals=data.comp.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(money);
+  if(vals.length&&(vals.length<3||vals.length>10||vals.includes(null)))return {error:'badComp',field:'comparables'};
+  vals.sort((a,b)=>a-b);
+  const mid=Math.floor(vals.length/2), median=vals.length?(vals[mid]+vals[Math.floor((vals.length-1)/2)])/2:null;
+  const lowered=text.toLowerCase();
+  const inferred=identifyType(lowered.slice(0,240))??identifyType(lowered);
+  const type=inferred!==null&&(data.type===9||data.autoType||(data.type===10&&inferred===11))?inferred:data.type;
+  const mismatch=inferred!==null&&inferred!==type?inferred:null;
+  const batteryValue=(type===11||type===12)?text.match(/\b(?:etat de sante|soh|capacite (?:restante|residuelle)|(?:battery )?health|remaining capacity)(?: de (?:la )?batterie)?\s*[:=]?\s*(?:a |de |is )?(\d{1,3}(?:[.,]\d+)?)\s*%/i)?.[1]:null;
+  const battery= batteryValue!=null && Number(batteryValue.replace(',','.'))<=100 ? batteryValue : null;
+  const diagnostic=(type===11||type===12)&&/\b(?:diagnostic|diagnostiquee?s?|diagnose[de]?|diagnosed|battery test|test de (?:la )?batterie|soh|etat de sante)\b/i.test(text);
+  return {...data,listing,type,mismatch,battery,diagnostic,price,vals,median,flags:RULES.map((r,i)=>r.test(RULE_TEXT[i](text))?i:-1).filter(x=>x>=0),
+    year:text.match(/\b(?:19\d{2}|20[0-3]\d)\b(?![.,]?\d)(?!\s*(?:km|mi|miles?|kilom|heures?|hours?|hrs?|h\b|cc|cm3|w\b|wh|€|\$|eur|euros?|usd|dh|mad|ch\b|hp\b|ccm))/i)?.[0]||null,usage:listing.match(/\b(?:\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+|\d+)(?:[.,]\d{1,2})?\s*(?:km|mi|miles?|kilom[eé]tres?|heures?|hours?|hrs?|h)\b/i)?.[0]||null};
+}
+function element(tag,content,cls){const n=document.createElement(tag);n.textContent=content||'';if(cls)n.className=cls;return n}
+function format(n,c){return new Intl.NumberFormat(lang==='fr'?'fr-FR':'en-GB',{style:'currency',currency:c,maximumFractionDigits:2}).format(n)}
+const PRIORITIES=[
+ [[0],/\b(?:courroie(?: de distribution)?|distribution refaite|timing belt)\b/,'Distribution : date, kilométrage et facture ?','Timing belt: date, mileage and invoice?','Pouvez-vous envoyer la facture de distribution, avec la date et le kilométrage ?','Could you send the timing-belt invoice showing the date and mileage?','Vérifiez si une preuve d’entretien de la distribution existe pour cette motorisation.','Check whether this engine needs documented timing-system service.'],
+ [[1,2],/\b(?:chute|tombee|dropped|kit chaine|chain kit)\b/,'Chute ou kit chaîne mentionné','Drop or chain kit mentioned','Vous avez une facture du kit chaîne ou, s’il y a eu une chute, des photos des points touchés ?','Can you share the chain-kit invoice or, if it was dropped, photos of the affected areas?','Demandez des photos des leviers, des repose-pieds et du cadre avant l’essai.','Ask for close-up photos of the levers, pegs and frame before the test ride.'],
+ [[3,7],/\b(?:remorque|trailer)\b/,'Remorque mentionnée','Trailer mentioned','La remorque est-elle incluse dans le prix ? Sinon, quel est le total, et quels papiers sont disponibles ?','Is the trailer included? If not, what is the total price, and what paperwork is available?','Si vous avez besoin d’une remorque, demandez le prix total écrit avant de comparer les annonces.','If you need a trailer, get the full written price before comparing offers.'],
+ [[3,7],/\b(?:109 heures|supercharger|compresseur|eau salee|salt water|moteur neuf|new engine)\b/,'Usage ou moteur à vérifier','Usage or engine to verify','Pouvez-vous envoyer le relevé des heures moteur et les factures d’entretien ? La coque a-t-elle déjà été réparée ?','Can you share the engine-hour reading and service invoices? Has the hull ever been repaired?','Demandez les heures moteur et les factures avant de prévoir une inspection de la coque et de la propulsion.','Ask for engine hours and receipts before booking a hull and propulsion inspection.'],
+ [[4,5],/\b(?:boue|mud|treuil|winch|immersion)\b/,'Usage tout-terrain à préciser','Off-road use to clarify','A-t-il roulé dans de l’eau profonde ou de la boue, et peut-on vérifier le dessous du châssis ?','Has it been used in deep water or mud, and can I inspect the underside?','Demandez des photos du dessous du châssis avant le déplacement.','Ask for underbody photos before travelling.'],
+ [[4,5,6],/\b(?:courroie|variat\w*|cvt|drive belt)\b/,'Transmission mentionnée','Drivetrain mentioned','Quand la courroie et les galets ont-ils été contrôlés ou changés ? Avez-vous la facture ?','When were the belt and rollers checked or replaced? Is there an invoice?','Confirmez l’entretien de la transmission et demandez un essai à froid.','Confirm drivetrain service and ask for a cold-start test.'],
+ [[8],/\b(?:ht|hors taxes|ex(?:cluding)? vat|prix ttc|ttc|incl(?:uding)? vat)\b/,'Prix et taxes à clarifier','Price and tax basis to clarify','Quel est le prix total TTC et quelle est la charge utile indiquée sur les papiers ?','What is the total including tax, and what payload is shown on the vehicle documents?','Comparez uniquement des prix sur la même base : TTC avec TTC.','Compare prices on the same tax basis: tax-inclusive with tax-inclusive.'],
+ [[10],/\b(?:cadre|taille|frame|size)\b/,'Cadre ou taille mentionné','Frame or size mentioned','Quelle est la taille exacte du cadre, et puis-je voir le numéro de cadre et la preuve d’achat ?','What is the exact frame size, and can I see the frame number and proof of purchase?','Confirmez la taille du cadre et la provenance avant l’essai.','Confirm frame size and ownership before the test ride.'],
+ [[11,12],/\b(?:diagnostic|diagnostiquee?s?|battery test|soh|etat de sante|capacite restante)\b/,'Diagnostic de batterie mentionné','Battery diagnostic mentioned','Pouvez-vous m’envoyer le diagnostic écrit de la batterie, avec sa date et la capacité restante ? Le chargeur compatible est-il inclus ?','Could you send the dated battery diagnostic and remaining capacity? Is the matching charger included?','Obtenez le résultat du diagnostic batterie avant de vous déplacer.','Get the battery test result before travelling.'],
+ [[13],/\b(?:humidi[dt]e|moisture|infiltration|water ingress|etancheite)\b/,'Étanchéité ou humidité mentionnée','Moisture or weather sealing mentioned','Avez-vous un contrôle d’humidité récent avec les mesures et l’emplacement des tests ?','Do you have a recent moisture report showing readings and test locations?','Demandez un contrôle d’humidité écrit avant de réserver une visite.','Request a written moisture test before booking a visit.'],
+ [[14],/\b(?:chenille|track|glissieres|skis)\b/,'Chenille ou skis mentionnés','Track or skis mentioned','Pouvez-vous envoyer des photos de la chenille et des glissières, et montrer un démarrage à froid ?','Could you send photos of the track and slides, and show a cold start?','Vérifiez l’usure de la chenille et demandez un démarrage moteur froid.','Check track wear and ask for a cold start.']
+];
+const GROUP_FOR_TYPE=[0,1,1,3,4,4,5,3,6,-1,7,8,8,9,10];
+function priority(r){
+ const fr=lang==='fr', s=L[lang], input=clean(r.listing).toLowerCase();
+ if(r.mismatch!==null)return {brief:s.typeMismatch(s.types[r.mismatch]),q:null,evidence:null};
+ if(r.flags.includes(9)&&!r.flags.includes(0))return {brief:fr?'Ne payez jamais à distance : voyez le véhicule et son propriétaire avant tout paiement.':'Never pay remotely: see the vehicle and its owner before any payment.',q:fr?'Où puis-je voir le véhicule en personne, avec la carte grise ?':'Where can I see the vehicle in person, with the registration?',evidence:fr?'Transfert d’argent, transporteur ou vendeur à l’étranger mentionné.':'A money transfer, shipping company or seller abroad is mentioned.'};
+ if(r.flags.includes(0))return {brief:fr?'Ne versez rien avant d’avoir vu le véhicule et vérifié son propriétaire.':'Do not pay before seeing the vehicle and verifying ownership.',q:fr?'Puis-je voir le véhicule et vérifier ses papiers avant de verser un acompte ?':'Can I see the vehicle and verify the documents before paying a deposit?',evidence:fr?'Acompte ou paiement anticipé mentionné.':'A deposit or advance payment is mentioned.'};
+ const rule=PRIORITIES.find(x=>x[0].includes(r.type)&&x[1].test(input))??PRIORITIES[GROUP_FOR_TYPE[r.type]];
+ if(!rule)return {brief:fr?'Confirmez d’abord le modèle exact et son historique avant de vous déplacer.':'Confirm the exact model and history before travelling.',q:s.askYear,evidence:null};
+ const hasEvidence=rule[1].test(input);
+ return {brief:rule[fr?6:7],q:rule[fr?4:5],evidence:hasEvidence?s.mentioned+(fr?' : ':': ')+rule[fr?2:3]:null};
+}
+// Extra questions are specific to the selected category, not claims about the vehicle.
+const EXTRA_QUESTIONS=[
+ [['Quels frais ou travaux sont à prévoir à court terme ?','La voiture a-t-elle été accidentée ou réparée côté carrosserie ?'],['What repairs or expenses are due soon?','Has the car been in a crash or had body repairs?']],
+ [['Quel âge ont les pneus et quand le liquide de frein a-t-il été changé ?','La moto peut-elle démarrer à froid devant moi ?'],['How old are the tyres, and when was the brake fluid changed?','Can you start the bike from cold when I arrive?']],
+ [['À combien d’heures le piston a-t-il été changé, si c’est le cas ?','Quand la suspension a-t-elle été révisée ?'],['At how many engine hours was the piston replaced, if ever?','When was the suspension last serviced?']],
+ [['Le jet-ski a-t-il surtout navigué en eau douce ou salée ?','La turbine ou la grille d’aspiration ont-elles déjà été réparées ?'],['Was the jet ski mainly used in fresh or salt water?','Has the pump or intake grate ever been repaired?']],
+ [['Quand la transmission a-t-elle été révisée ?','L’arceau a-t-il déjà été tordu, ressoudé ou remplacé ?'],['When was the drivetrain last serviced?','Has the roll cage ever been bent, welded or replaced?']],
+ [['Y a-t-il du jeu dans les roues ou la direction ?','Les quatre roues motrices et la marche arrière fonctionnent-elles, si le quad en est équipé ?'],['Is there any play in the wheels or steering?','Do four-wheel drive and reverse work, if fitted?']],
+ [['Le scooter démarre-t-il facilement à froid ?','Quand les pneus et les freins ont-ils été remplacés ?'],['Does the scooter start easily from cold?','When were the tyres and brakes last replaced?']],
+ [['Quand le bateau a-t-il été sorti de l’eau pour la dernière fois ?','Y a-t-il eu une réparation de coque ou une infiltration ?'],['When was the boat last taken out of the water?','Has the hull been repaired or had any water ingress?']],
+ [['Quel type de chargement transportait l’utilitaire ?','Le plancher de chargement ou le châssis ont-ils été réparés ?'],['What kind of loads was the van or truck used for?','Has the load floor or chassis been repaired?']],
+ [['Quel est le prix total à payer sans financement ni option ?','Y a-t-il une panne ou des réparations à prévoir ?'],['What is the total cash price without financing or add-ons?','Are there any faults or upcoming repairs?']],
+ [['Le cadre ou la fourche ont-ils subi un choc ?','Quand les pneus, les freins et la chaîne ont-ils été changés ?'],['Has the frame or fork taken any impact?','When were the tyres, brakes and chain last replaced?']],
+ [['L’assistance se coupe-t-elle dans les côtes ou sous charge ?','La batterie ou le moteur ont-ils déjà été remplacés ?'],['Does the assistance cut out uphill or under load?','Has the battery or motor ever been replaced?']],
+ [['La potence ou le mécanisme de pliage ont-ils du jeu ?','La trottinette a-t-elle roulé ou séjourné dans l’eau ?'],['Is there play in the stem or folding mechanism?','Has the scooter been ridden through or left in water?']],
+ [['Le chauffage, l’eau et les appareils au gaz peuvent-ils être testés sur place ?','Quelle charge utile reste-t-il une fois équipé ?'],['Can we test the heating, water and gas appliances on site?','How much payload is left once fully equipped?']],
+ [['Quel est l’état de la courroie et y en a-t-il une de rechange ?','La motoneige a-t-elle été entreposée à l’abri hors saison ?'],['What condition is the drive belt in, and is there a spare?','Was the snowmobile stored under cover in the off-season?']]
+];
+function sellerMessage(r){
+ const s=L[lang], questions=groups(r).find(x=>x[0]===s.questions)[1];
+ return [s.sellerHello,'',...questions.map(q=>'• '+q),'',s.sellerThanks].join('\n');
+}
+const MARKET_SOURCE='https://karoto.fr/donnees#prix-modeles-annees';
+const marketNorm=s=>clean(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const marketCountry=s=>({'france':'FR','fr':'FR','allemagne':'DE','germany':'DE','deutschland':'DE','de':'DE','etats unis':'US','united states':'US','united states of america':'US','usa':'US','u s a':'US','us':'US','u s':'US'})[marketNorm(s)]||null;
+function csvRows(text){
+ const rows=[];let row=[],v='',quote=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quote&&text[i+1]==='"'){v+='"';i++;}else quote=!quote;}else if(!quote&&(c===','||c==='\n')){row.push(v.replace(/\r$/,''));v='';if(c==='\n'){rows.push(row);row=[];}}else v+=c;}
+ if(v||row.length)rows.push([...row,v]);
+ return rows;
+}
+function priceTable(text){
+ const [head,...rows]=csvRows(text.replace(/^\ufeff/,''));
+ const keys=['marque','modele','annee','annonces_france','prix_median_france_eur','km_median_france','annonces_allemagne','prix_median_allemagne_eur','km_median_allemagne','date_extraction'];
+ const at=keys.map(k=>head?.indexOf(k)??-1);if(at.includes(-1))return [];
+ at.push(head?.indexOf('identifiant')??-1);
+ return rows.map(r=>at.map(i=>r[i]||'')).filter(r=>r[0]&&r[1]&&/^\d{4}-\d{2}-\d{2}$/.test(r[9]));
+}
+function findBenchmark(table,r,now=Date.now()){
+ const cc=marketCountry(r.country);if(!['FR','DE'].includes(cc)||!r.year||!r.usage||!/(?:km|kilom[eé]tres?)\s*$/i.test(r.usage))return null;
+ const km=Number(r.usage.replace(/[^\d]/g,''));if(km>1000000)return null;
+ const listing=' '+marketNorm(r.listing.slice(0,220))+' ';
+ const options=table.filter(v=>v[2]===r.year).map(v=>({v,key:marketNorm(v[0]+' '+v[1])})).filter(x=>x.key&&listing.includes(' '+x.key+' '));
+ options.sort((a,b)=>b.key.length-a.key.length);
+ if(!options.length)return null;
+ const best=options[0];
+ if(options.some(x=>x.key!==best.key&&(!best.key.startsWith(x.key+' ')||listing.split(' '+x.key+' ').length>2)))return null;
+ const o=best.v, offset=cc==='FR'?3:6, n=Number(o[offset]), median=Number(o[offset+1]), typical=Number(o[offset+2]), age=now-Date.parse(o[9]+'T00:00:00Z');
+ if(!Number.isFinite(age)||age>14*86400000||age< -2*86400000||!Number.isInteger(n)||n<30||!(median>0)||!(typical>0)||Math.abs(km-typical)>Math.max(15000,typical*.25))return null;
+ return {model:o[0]+' '+o[1],year:o[2],n,median,typical,date:o[9],cc,sourcePath:o[10]};
+}
+function usTable(text){
+ const [head,...rows]=csvRows(text.replace(/^\ufeff/,''));
+ const at=['make','model','model_year','listings','avg_price_usd','avg_mileage'].map(k=>head?.indexOf(k)??-1);
+ if(at.includes(-1))return [];
+ at.push(head?.indexOf('forcar_url')??-1);
+ return rows.map(r=>at.map(i=>r[i]||'')).filter(r=>r[0]&&r[1]);
+}
+function findUSBenchmark(table,r,date,now=Date.now()){
+ if(marketCountry(r.country)!=='US'||!r.year||!r.usage||!/(?:mi|miles?)\s*$/i.test(r.usage))return null;
+ if(/\b(?:salvage title|rebuilt title|flood damage|parts only|non running|inoperable)\b/.test(marketNorm(r.listing).replace(/\b(?:no|not a) (?:salvage title|rebuilt title|flood damage)\b/g,'')))return null;
+ const miles=Number(r.usage.replace(/[^\d]/g,'')), age=now-Date.parse(date+'T00:00:00Z');
+ if(miles>650000||!Number.isFinite(age)||age>14*86400000||age< -2*86400000)return null;
+ const listing=' '+marketNorm(r.listing.slice(0,220))+' ';
+ const matches=table.filter(v=>v[2]===r.year).map(v=>({v,key:marketNorm(v[0]+' '+v[1])})).filter(x=>x.key&&listing.includes(' '+x.key+' ')).sort((a,b)=>b.key.length-a.key.length);
+ if(!matches.length)return null;
+ const winner=matches[0];
+ if(matches.some(x=>x.key!==winner.key&&!winner.key.startsWith(x.key+' ')))return null;
+ const o=winner.v,n=Number(o[3]),average=Number(o[4]),typical=Number(o[5]);
+ if(!Number.isInteger(n)||n<30||!(average>0)||!(typical>0)||Math.abs(miles-typical)>Math.max(10000,typical*.25))return null;
+ return {cc:'US',model:o[0]+' '+o[1],year:o[2],average,typical,n,date,sourceURL:o[6]};
+}
+const verifiedUSSearches=Object.freeze({
+ 'honda civic 2020':'https://www.cars.com/shopping/honda-civic-2020/',
+ 'toyota camry 2020':'https://www.cars.com/shopping/toyota-camry-2020/',
+ 'ford f 150 2020':'https://www.cars.com/shopping/ford-f_150-2020/'
+});
+function sourceShortcuts(b){
+ if(!b||!/^\d{4}$/.test(b.year))return [];
+ const fr=lang==='fr', links=[];
+ if(b.cc==='US'){
+  const inventory=verifiedUSSearches[marketNorm(b.model+' '+b.year)];
+  if(typeof inventory==='string')links.push([fr?'Voir les annonces du modèle et de l’année sur Cars.com':'See listings for this model and year on Cars.com',inventory]);
+  if(/^https:\/\/forcar\.org\/car-price\/[a-z0-9-]+\/[a-z0-9-]+\/$/.test(b.sourceURL||''))links.push([fr?'Voir la fiche du modèle sur ForCar (toutes années)':'See the ForCar model page (all years)',b.sourceURL]);
+ }
+ if((b.cc==='FR'||b.cc==='DE')&&/^[a-z0-9-]+\/[a-z0-9-]+$/.test(b.sourcePath||''))links.push([fr?'Voir la cote du modèle et de l’année sur Karoto':'See the model and year on Karoto','https://karoto.fr/argus/'+b.sourcePath+'/'+b.year]);
+ return links;
+}
+function appendSourceShortcuts(card,b){
+ const links=sourceShortcuts(b);if(!links.length)return;
+ const fr=lang==='fr', note=element('p',fr?'Liens externes pour poursuivre la recherche. Les annonces affichées ailleurs ne sont pas les comparables du calcul ci-dessus.':'External links for further research. Listings on those sites are not the comparables used in the estimate above.','muted');
+ const ul=element('ul');
+ for(const [label,url] of links){
+  const li=element('li'), a=element('a',label);
+  a.href=url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li);
+ }
+ card.append(note,ul);
+}
+const isMorocco=r=>r.currency==='MAD'||/\b(?:maroc|morocco|marruecos|casablanca|rabat|marrakech|tanger|fes|agadir|meknes|oujda|kenitra)\b/i.test(clean(r.country||''));
+function benchmarkLines(r){
+ const s=L[lang], b=r.benchmark;
+ if(!b&&isMorocco(r))return [s.noMarketMA];
+ if(!b)return r.marketState?[s[r.marketState]]:[s.noMarket];
+ if(b.cc==='US'){
+  const locale=lang==='fr'?'fr-FR':'en-US';
+  const f=n=>new Intl.NumberFormat(locale,{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+  const lines=[s.marketAverage+' : '+f(b.average)+' ('+b.model+' '+b.year+', '+(lang==='fr'?'États-Unis':'United States')+', '+b.n+' '+s.marketCount+')',s.marketMiles+' : '+new Intl.NumberFormat(locale).format(b.typical)+' mi',s.marketUSLimit,'Source : ForCar (CC BY 4.0), '+b.date];
+  if(r.price&&r.currency==='USD')lines.push(lang==='fr'?'Écart par rapport à la moyenne : '+Math.round((r.price-b.average)*100/b.average)+' %':'Difference from average: '+Math.round((r.price-b.average)*100/b.average)+'%');
+  return lines;
+ }
+ const f=n=>format(n,'EUR'), market=b.cc==='FR'?'France':(lang==='fr'?'Allemagne':'Germany');
+ const lines=[s.marketMedian+' : '+f(b.median)+' ('+b.model+' '+b.year+', '+market+', '+b.n+' '+s.marketCount+')',s.marketKm+' : '+new Intl.NumberFormat(lang==='fr'?'fr-FR':'en-GB').format(b.typical)+' km',s.marketLimit,'Source : Karoto (karoto.fr), '+b.date];
+ if(r.price&&r.currency==='EUR')lines.push(s.delta(Math.round((r.price-b.median)*100/b.median)));
+ return lines;
+}
+// Plate and chassis number (VIN): found in the ad text, then checked with free official sources when the server is on.
+const ID_T={fr:{title:'Plaque et numéro de châssis',none:'Aucune plaque ni numéro de châssis dans l’annonce. Demandez-les au vendeur avant de vous déplacer : ils servent à vérifier le véhicule.',plate:(p,c)=>`Plaque trouvée : ${p} (${c})`,vin:v=>`Numéro de châssis (VIN) trouvé : ${v}`,cty:{MA:'format marocain',FR:'format français',UK:'format britannique'},
+ MA:'Maroc : il n’existe pas de vérification publique en ligne par plaque. Avant de payer, comparez la plaque et le numéro de châssis avec la carte grise originale, et faites confirmer par un centre d’immatriculation NARSA qu’il n’y a pas d’opposition. La mutation officielle se fait sur mutationvehicule.ma.',
+ FR:'France : il n’y a pas de recherche publique par plaque. Demandez au vendeur son rapport HistoVec (officiel et gratuit) : il montre les propriétaires, les sinistres et les oppositions.',
+ UK:'Royaume-Uni : consultez l’historique officiel du contrôle technique (MOT) avec cette plaque.',
+ checking:'Vérification en cours auprès des registres officiels…',off:'Vérification automatique indisponible pour le moment. Utilisez les liens officiels.',
+ dvla:d=>`Registre britannique (DVLA) : ${[d.make,d.year,d.colour,d.fuel].filter(Boolean).join(', ')}. Contrôle technique : ${d.motStatus||'inconnu'}${d.motExpiry?' jusqu’au '+d.motExpiry:''}. Taxe : ${d.taxStatus||'inconnue'}.`,
+ dvlaMiss:'Cette plaque est introuvable au registre britannique. Plaque fausse ou mal recopiée : demandez la carte grise (V5C).',
+ vpic:d=>`Décodage du VIN : ${[d.make,d.model,d.year].filter(Boolean).join(' ')}.`,vpicMiss:'Ce numéro de châssis n’a pas pu être décodé. Vérifiez-le sur la carte grise et sur le véhicule.',
+ recalls:n=>`${n} rappel(s) de sécurité aux États-Unis pour ce modèle (NHTSA). Demandez si les rappels du constructeur ont été faits.`,
+ makeBad:(a,b)=>`Attention : l’annonce ne cite pas la marque ${b} indiquée par le ${a}. Le véhicule ne correspond peut-être pas aux papiers.`,
+ yearBad:(a,y,z)=>`Attention : l’annonce dit ${y}, mais le ${a} dit ${z}.`,export:'Le véhicule est signalé pour l’export au registre britannique.',src:{dvla:'registre',vpic:'VIN'},
+ links:[['mutationvehicule.ma','https://www.mutationvehicule.ma/','MA'],['HistoVec','https://histovec.interieur.gouv.fr/','FR'],['Historique MOT (gov.uk)','https://www.gov.uk/check-mot-history','UK']]},
+en:{title:'Plate and chassis number',none:'No plate or chassis number in the ad. Ask the seller for them before travelling: they are how you check the vehicle.',plate:(p,c)=>`Plate found: ${p} (${c})`,vin:v=>`Chassis number (VIN) found: ${v}`,cty:{MA:'Moroccan format',FR:'French format',UK:'UK format'},
+ MA:'Morocco: there is no public online check by plate. Before paying, compare the plate and the chassis number with the original carte grise, and have a NARSA registration centre confirm there is no opposition (block). The official transfer is done on mutationvehicule.ma.',
+ FR:'France: there is no public lookup by plate. Ask the seller for their HistoVec report (official and free): it shows owners, write-offs and blocks.',
+ UK:'United Kingdom: check the official MOT history with this plate.',
+ checking:'Checking official registers…',off:'Automatic check unavailable right now. Use the official links.',
+ dvla:d=>`UK register (DVLA): ${[d.make,d.year,d.colour,d.fuel].filter(Boolean).join(', ')}. MOT: ${d.motStatus||'unknown'}${d.motExpiry?' until '+d.motExpiry:''}. Tax: ${d.taxStatus||'unknown'}.`,
+ dvlaMiss:'This plate is not on the UK register. It may be fake or mistyped: ask for the V5C logbook.',
+ vpic:d=>`VIN decode: ${[d.make,d.model,d.year].filter(Boolean).join(' ')}.`,vpicMiss:'This chassis number could not be decoded. Check it on the registration and on the vehicle.',
+ recalls:n=>`${n} US safety recall(s) for this model (NHTSA). Ask whether the maker's recalls were done.`,
+ makeBad:(a,b)=>`Warning: the ad does not mention the make ${b} given by the ${a}. The vehicle may not match its papers.`,
+ yearBad:(a,y,z)=>`Warning: the ad says ${y}, but the ${a} says ${z}.`,export:'The vehicle is marked for export on the UK register.',src:{dvla:'register',vpic:'VIN'},
+ links:[['mutationvehicule.ma','https://www.mutationvehicule.ma/','MA'],['HistoVec','https://histovec.interieur.gouv.fr/','FR'],['MOT history (gov.uk)','https://www.gov.uk/check-mot-history','UK']]}};
+function findIds(listing){
+ const t=' '+listing.toUpperCase()+' ',plates=[],seen=new Set(),add=(c,v)=>{v=v.replace(/\s+/g,' ').trim();if(!seen.has(v)){seen.add(v);plates.push({country:c,value:v})}};
+ for(const m of t.matchAll(/(?:^|[^A-Z0-9])([A-Z]{2}[0-9]{2} ?[A-Z]{3})(?![A-Z0-9])/g))add('UK',m[1]);
+ for(const m of t.matchAll(/(?:^|[^A-Z0-9])([A-Z]{2}-[0-9]{3}-[A-Z]{2})(?![A-Z0-9])/g))add('FR',m[1]);
+ for(const m of t.matchAll(/(?:IMMAT\w*|PLAQUE)\s*:?\s*([A-Z]{2} [0-9]{3} [A-Z]{2})(?![A-Z0-9])/g))add('FR',m[1].replace(/ /g,'-'));
+ for(const m of t.matchAll(/(?:^|[^0-9])([0-9]{1,6} ?[|/-] ?(?:[ابدهوطش]|[ABDHEWT]) ?[|/-] ?[0-9]{1,2})(?![0-9])/g))add('MA',m[1]);
+ for(const m of t.matchAll(/(?:^|[^A-Z0-9])(W ?W ?-? ?[0-9]{3,6})(?![0-9])/g))add('MA',m[1]);
+ const vin=(t.match(/(?:^|[^A-Z0-9])([A-HJ-NPR-Z0-9]{17})(?![A-Z0-9])/g)||[]).map(x=>x.replace(/^[^A-Z0-9]/,'')).find(v=>/[0-9]/.test(v)&&/[A-Z]/.test(v))||null;
+ return {plates,vin};
+}
+async function enrichIds(r){
+ const uk=r.ids.plates.find(p=>p.country==='UK');
+ if(!uk&&!r.ids.vin)return;
+ if(!/^https?:$/.test(location.protocol)||(window.claude&&window.claude.use)){r.idState='off';return}
+ r.idState='checking';
+ try{
+  const res=await fetch('/api/vehicle-check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plate:uk?uk.value:'',country:uk?'UK':'',vin:r.ids.vin||''}),signal:AbortSignal.timeout(12000)});
+  if(!res.ok)throw Error('check');r.idCheck=await res.json();r.idState=null;
+ }catch{r.idState='off'}
+ if(current===r)render();
+}
+function idLines(r){
+ const s=ID_T[lang]||ID_T.fr,out=[],plain=clean(r.listing).toLowerCase();
+ if(!r.ids.plates.length&&!r.ids.vin)return [s.none];
+ r.ids.plates.forEach(p=>out.push(s.plate(p.value,s.cty[p.country])));
+ if(r.ids.vin)out.push(s.vin(r.ids.vin));
+ [...new Set(r.ids.plates.map(p=>p.country))].forEach(c=>out.push(s[c]));
+ if(r.idState==='checking')out.push(s.checking);
+ if(r.idState==='off'&&(r.ids.vin||r.ids.plates.some(p=>p.country==='UK')))out.push(s.off);
+ const c=r.idCheck||{};
+ const compare=(d,src)=>{const mk=String(d.make||'').toLowerCase().split(/[\s-]/)[0];if(mk&&mk.length>1&&!plain.includes(mk))out.push(s.makeBad(s.src[src],d.make));const y=String(d.year||'');if(y&&r.year&&y!==String(r.year))out.push(s.yearBad(s.src[src],r.year,y));};
+ if(c.plate){if(c.plate.status==='ok'){out.push(s.dvla(c.plate));compare(c.plate,'dvla');if(c.plate.markedForExport===true)out.push(s.export)}else if(c.plate.status==='not_found')out.push(s.dvlaMiss)}
+ if(c.vin){if(c.vin.status==='ok'){out.push(s.vpic(c.vin));compare(c.vin,'vpic');if(c.vin.recalls>0)out.push(s.recalls(c.vin.recalls))}else if(c.vin.status==='not_found')out.push(s.vpicMiss)}
+ if([c.plate,c.vin].some(x=>x&&(x.status==='unavailable'||x.status==='not_configured'))&&!out.includes(s.off))out.push(s.off);
+ return out;
+}
+function idCard(r){
+ const s=ID_T[lang]||ID_T.fr,card=element('div','','card'),list=element('ul');card.append(element('h3',s.title));
+ idLines(r).forEach(v=>list.append(element('li',v)));card.append(list);
+ const cs=new Set(r.ids.plates.map(p=>p.country));
+ s.links.filter(l=>cs.has(l[2])).forEach(([t,u])=>{const a=element('a',t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';const p=element('p','');p.append(a);card.append(p)});
+ return card;
+}
+const cachedTables={};
+async function enrichMarket(r){
+ const us=marketCountry(r.country)==='US', k=us?'us':'europe';
+ try{
+  if(!cachedTables[k]||Date.now()-cachedTables[k].loadedAt>=15*60*1000){
+   const result=await fetch(us?'/api/us-market-data':'/api/market-data',{signal:AbortSignal.timeout(9000)});
+   if(!result.ok)throw Error('data');
+   const rows=(us?usTable:priceTable)(await result.text());if(!rows.length)throw Error('format');
+   cachedTables[k]={rows,date:result.headers.get('X-EngineScan-Data-Date')||'',loadedAt:Date.now()};
+  }
+  if(current!==r)return;
+  const t=cachedTables[k];
+  r.benchmark=us?findUSBenchmark(t.rows,r,t.date):findBenchmark(t.rows,r);
+  r.marketState=r.benchmark?null:'marketNoMatch';
+ }catch{if(current!==r)return;r.marketState='marketUnavailable';}
+ if(current===r)render();
+}
+// A seller's symptom is not a diagnosis. Only the buyer's supplied quote enters the total.
+const AC_FAULT_FR=/\b(?:clim(?:atisation)?\s+(?:(?:ne\s+)?(?:fonctionne|marche)\s+pas|hs|defectueuse|en panne|a reparer|souffle (?:de l air )?chaud|ne fait plus de froid|a recharger))\b/;
+const AC_FAULT_EN=/\b(?:a\s*\/?\s*c|air conditioning|air con)\s+(?:blows? (?:warm|hot)(?: air)?|(?:doesn\s*t|does not|isn\s*t|is not) (?:work(?:ing)?|cool(?:ing)?)|not working|needs? (?:a )?recharg(?:e|ing)|broken)\b/;
+function repairCase(r){
+ if(r.demo||r.type!==0||r.mismatch!==null)return null;
+ const raw=clean(r.listing).toLowerCase();
+ if(!AC_FAULT_FR.test(raw)&&!AC_FAULT_EN.test(raw))return null;
+ const cc=marketCountry(r.country);
+ const civic=cc==='US'&&r.year==='2020'&&/\bhonda civic\b/.test(clean(r.listing.slice(0,150)).toLowerCase())&&!/\btype[ -]?r\b/.test(raw);
+ const clio=cc==='FR'&&/\brenault clio\b/.test(raw);
+ return {civic,clio};
+}
+function purchaseWithQuote(price,raw){
+ if(typeof raw!=='string'||!raw.trim())return {kind:'pending'};
+ const amount=/^0(?:[.,]0{1,2})?$/.test(raw.trim())?0:money(raw);
+ if(amount===null)return {kind:'invalid'};
+ if(!Number.isFinite(price)||price<=0)return {kind:'missing-price'};
+ return {kind:'total',total:(Math.round(price*100)+Math.round(amount*100))/100};
+}
+const REPAIR={
+ fr:{title:'Budget après réparation · climatisation',prompt:'Un problème de climatisation est mentionné. Demandez un diagnostic écrit avant d’accepter « juste une recharge » comme explication.',question:'Avez-vous un diagnostic écrit de la climatisation, et un devis détaillé pièces et main-d’œuvre ?',civic:'Aux États-Unis, certaines Civic sont éligibles à une extension pour le condenseur ou le joint d’arbre du compresseur. Faites confirmer la panne et la couverture par Honda avec le VIN avant de supposer que la réparation sera gratuite.',clio:'Le forfait d’entretien Renault n’est pas un devis de réparation. Demandez au garage de confirmer l’origine de la panne et le prix pour cette Clio.',condenser:'Honda : extension pour le condenseur',seal:'Honda : extension pour le joint du compresseur',renault:'Renault : demander un devis local',amount:'Montant du devis écrit à votre charge',same:'Même devise que l’annonce. Entrez le total du devis, pas les lignes séparément. Saisissez 0 seulement si la prise en charge intégrale est confirmée par écrit.',pending:'Budget avec réparation : indéterminé sans devis.',invalid:'Montant invalide. Entrez le total du devis, sans symbole de devise.',missing:'Ajoutez le prix demandé au formulaire et relancez le scan pour calculer le total.',total:'Prix demandé + réparation chiffrée :',limit:'Hors autres frais d’achat ou travaux non inclus dans le devis.'},
+ en:{title:'Purchase budget with A/C repair',prompt:'The listing mentions an A/C problem. Ask for a written diagnosis before accepting “just needs a recharge” as the explanation.',question:'Do you have a written A/C diagnosis and an itemized parts-and-labor quote?',civic:'In the U.S., some Civics qualify for a warranty extension for the condenser or compressor shaft seal. Have Honda use the VIN to confirm the fault and coverage before assuming the repair is free.',clio:'Renault’s service package is not a repair quote. Ask a shop to confirm the cause and the cost for this Clio.',condenser:'Honda: condenser warranty extension',seal:'Honda: compressor-seal warranty extension',renault:'Renault: request a local quote',amount:'Written quote: amount you would pay',same:'Use the listing currency and the full quote rather than individual line items. Enter 0 only if full coverage is confirmed in writing.',pending:'Purchase plus repair: unknown without a quote.',invalid:'Invalid amount. Enter the quote total without a currency symbol.',missing:'Enter the asking price and run the scan again to calculate the total.',total:'Asking price + quoted repair:',limit:'Excludes other purchase fees or work not in the quote.'}
+};
+function repairLines(r,c){
+ const v=REPAIR[lang], result=purchaseWithQuote(r.price,r.repairQuote||'');
+ return [v.prompt,...(c.civic?[v.civic]:[]),...(c.clio?[v.clio]:[]),result.kind==='total'?v.total+' '+format(result.total,r.currency)+'. '+v.limit:v[result.kind==='missing-price'?'missing':result.kind]];
+}
+function repairCard(r,c){
+ const v=REPAIR[lang], card=element('section','','card next-card'), lines=repairLines(r,c);
+ card.append(element('h3',v.title),...lines.slice(0,-1).map(x=>element('p',x)));
+ const sources=c.civic?[[v.condenser,'https://static.nhtsa.gov/odi/tsbs/2021/MC-10194916-0001.pdf'],[v.seal,'https://static.nhtsa.gov/odi/tsbs/2024/MC-11002711-0001.pdf']]:c.clio?[[v.renault,'https://www.renault.fr/entretien/climatisation.html']]:[];
+ if(sources.length){const ul=element('ul');for(const [name,url] of sources){const li=element('li'),a=element('a',name);a.href=url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);ul.append(li)}card.append(ul)}
+ const field=element('div','','field'), label=element('label',v.amount+' ('+r.currency+')'), input=element('input'), help=element('small',v.same), total=element('output',lines.at(-1));
+ input.id='repair-quote';input.type='text';input.inputMode='decimal';input.maxLength=18;input.autocomplete='off';input.value=r.repairQuote||'';
+ label.htmlFor=input.id;help.id='repair-help';input.setAttribute('aria-describedby',help.id);total.setAttribute('for',input.id);total.setAttribute('aria-live','polite');
+ const update=()=>{const invalid=purchaseWithQuote(r.price,input.value).kind==='invalid';input.setAttribute('aria-invalid',String(invalid));total.classList.toggle('error',invalid);total.textContent=repairLines(r,c).at(-1)};
+ input.addEventListener('input',()=>{r.repairQuote=input.value;update()});
+ field.append(label,input,help,total);card.append(field);update();return card;
+}
+const MODEL_NOTES=[
+ [/\b(?:dsg|s ?tronic|dq200|edc)\b/,'Boîte robotisée à double embrayage (DSG, S tronic, EDC) : à-coups et pannes de mécatronique sont connus, et la réparation coûte cher. Faites un essai à froid en ville et demandez les vidanges de boîte.','Dual-clutch gearbox (DSG, S tronic, EDC): jerks and mechatronic failures are known and expensive to fix. Test it cold in town traffic and ask for gearbox oil-change invoices.'],
+ [/\bpuretech\b/,'Moteur PureTech : la courroie de distribution baigne dans l’huile et s’use vite. Demandez la date et la facture du dernier remplacement.','PureTech engine: its timing belt runs in oil and wears fast. Ask for the date and invoice of the last replacement.'],
+ [/\b(?:embrayage|volant moteur|bimasse|clutch|flywheel|dual mass)\b/,'Embrayage ou volant moteur mentionné : c’est une réparation chère. Faites un devis et déduisez-le du prix.','Clutch or flywheel mentioned: this is an expensive repair. Get a quote and take it off the price.'],
+ [/\b(?:courroie (?:cvt|de transmission|de variateur)|cvt|variateur|drive belt)\b/,'Courroie de transmission (CVT ou variateur) mentionnée : si elle patine ou fait du bruit, elle est à changer. Demandez la facture ou déduisez la pièce du prix.','Drive belt (CVT or variator) mentioned: if it slips or is noisy it needs replacing. Ask for the invoice or take the part off the price.'],
+ [/\b(?:osmose|osmosis)\b/,'Osmose mentionnée : la coque peut demander un traitement coûteux. Faites faire une expertise coque hors de l’eau avant d’acheter.','Osmosis mentioned: the hull may need costly treatment. Have the hull surveyed out of the water before buying.']
+];
+function groups(r){
+  const s=L[lang], f=n=>format(n,r.currency), delta=r.median&&r.price?Math.round(100*(r.price-r.median)/r.median):null;
+  const prices=r.median?[s.marketDetail(r.vals.length,f(r.vals[0]),f(r.vals.at(-1)),f(r.median))]:benchmarkLines(r);
+  if(r.price)prices.push(s.asked+(lang==='fr'?' : ':': ')+f(r.price));
+  if(delta!==null)prices.push(s.delta(Math.abs(delta)<1?0:delta));
+  const bicycle=r.type===10||r.type===11;
+  const electric=r.type===11||r.type===12;
+  const facts=[s.year+(lang==='fr'?' : ':': ')+(r.year||s.unknown),s.usage+(lang==='fr'?' : ':': ')+(r.usage||s.unknown)];
+  if(r.mismatch!==null)facts.push(s.typeMismatch(s.types[r.mismatch]));
+  if(electric)facts.push(r.battery!==null?s.bikeSeen(r.battery):r.diagnostic?s.bikeDiag:s.bikeMissing);
+  const lead=priority(r);
+  const paperFirst=r.flags.some(i=>i===5||i===8||i===10)?(lang==='fr'?['Ne payez rien avant d’avoir vu la carte grise au nom du vendeur, et un certificat de non-gage s’il y a un crédit.','La carte grise est-elle à votre nom, et pouvez-vous fournir un certificat de non-gage ?']:['Pay nothing until you see the registration in the seller’s name, and a lien-release certificate if there is a loan.','Is the registration in your name, and can you provide a lien-release certificate?']):null;
+  const qs=[...(lead.q?[lead.q]:[]),...(paperFirst?[paperFirst[1]]:[]),...(repairCase(r)?[REPAIR[lang].question]:[]),bicycle||r.type===12?s.bikeDocs:s.askDocs,...(!r.year?[s.askYear]:[]),...(!r.usage?[bicycle?s.bikeUse:s.askUsage]:[]),...(electric?(lead.q&&/diagnostic écrit|dated battery diagnostic/i.test(lead.q)?[]:[s.bikeBattery,s.bikeCharger]):[]),...(r.mismatch===null?EXTRA_QUESTIONS[r.type][lang==='fr'?0:1]:[]),s.askTest];
+  return [[s.next,[lead.brief,...(lead.evidence?[lead.evidence]:[]),...(paperFirst?[paperFirst[0]]:[])]],[s.facts,facts],[s.marketTitle,prices],[s.flags,(()=>{const lw=clean(r.listing).toLowerCase(),w=[...r.flags.map(i=>s.risk[i]),...MODEL_NOTES.filter(n=>n[0].test(lw)).map(n=>n[lang==='fr'?1:2])];if(delta!==null&&delta<=-20)w.unshift(s.lowPrice(Math.abs(delta)));return w.length?w:[s.noFlags]})()],[s.questions,[...new Set(qs)]],[s.inspect,s.checks[r.type]]];
+}
+function render(){
+  const r=current,s=L[lang];$('report').hidden=!r;$('copy-text').hidden=true;$('copy-text').value='';$('copy-status').textContent='';
+  const box=$('results');box.replaceChildren();if(!r)return;
+  if(r.demo)box.append(element('p',s.demo,'pill'));
+  if(r.importSource){const a=element('a',s.importSource,'muted');a.href=r.importSource;a.referrerPolicy='no-referrer';a.target='_blank';a.rel='noopener noreferrer';box.append(a);}
+  box.append(element('p',s.types[r.type]+(r.country?' • '+r.country:''),'muted'));
+  const grid=element('div','','reportgrid');
+  const ac=repairCase(r);if(ac)grid.append(repairCard(r,ac));
+  groups(r).forEach(([name,items])=>{const card=element('div','',name===s.next?'card next-card':'card'),list=element('ul');card.append(element('h3',name));items.forEach(v=>{const item=element('li',v);if(name===s.marketTitle&&(v.startsWith('Source : Karoto (karoto.fr),')||v.startsWith('Source : ForCar (CC BY 4.0),'))){const a=element('a',v);a.href=v.startsWith('Source : ForCar')?'https://forcar.org/open-data/':MARKET_SOURCE;a.target='_blank';a.rel='noopener noreferrer';item.replaceChildren(a);}list.append(item);});card.append(list);if(name===s.marketTitle&&!r.median)appendSourceShortcuts(card,r.benchmark);grid.append(card)});
+  if(isMorocco(r)&&!r.median&&!r.demo)$('compare-options').open=true;
+  if(r.ids&&![7,10,11,12].includes(r.type))grid.append(idCard(r));
+  box.append(grid);const note=element('p',s.fine,'muted');note.style.marginTop='.8rem';box.append(note);
+}
+function status(key=null,error=false,field=null){
+  state={key,error,field};$('status').textContent=key?L[lang][key]:'';$('status').classList.toggle('error',error);
+  ['listing','price','comparables'].forEach(id=>{if(id===field)$(id).setAttribute('aria-invalid','true');else $(id).removeAttribute('aria-invalid')});
+}
+function pilotReply(choice,language){
+ if(choice!=='yes'&&choice!=='no')return '';
+ const copy=L[language]||L.fr;
+ return 'EngineScan | '+pilotQ(language)+' '+copy[choice==='yes'?'pilotYes':'pilotNo']+'.';
+}
+const PILOT_PRICE={MAD:['49 DH','49 DH'],USD:['4,99 $','$4.99'],GBP:['4,99 £','£4.99'],EUR:['4,99 €','€4.99']};
+function pilotCur(){const c=(current&&current.currency)||$('currency').value;return PILOT_PRICE[c]?c:'EUR'}
+function pilotPrice(language){return PILOT_PRICE[pilotCur()][language==='en'?1:0]}
+function pilotQ(language){return (L[language]||L.fr).pilotQuestion.replace('{p}',pilotPrice(language))}
+let pilotChoice=null;
+function resetPilot(show){
+ $('pilot-q').textContent=pilotQ(lang);pilotChoice=null;$('pt-email')&&($('pt-email').hidden=true);$('pilot-feedback').hidden=!show;$('pilot-feedback').open=false;
+ $('pilot-label').hidden=true;$('pilot-answer').hidden=true;$('pilot-answer').value='';$('pilot-status').textContent='';
+}
+async function choosePilot(choice){
+ pilotChoice=choice;window.ecTrack&&window.ecTrack.pilot(choice,current);
+ $('pilot-answer').value=pilotReply(choice,lang);$('pilot-status').textContent=L[lang].pilotCopied;return;
+ const message=answer.value;
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(message);if(answer.value===message)$('pilot-status').textContent=L[lang].pilotCopied;}}catch{}
+}
+function apply(){
+  const s=L[lang];
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(n=>{n.textContent=s[n.dataset.t]});
+  document.querySelectorAll('[data-aria]').forEach(n=>{n.setAttribute('aria-label',s[n.dataset.aria])});
+  $('pilot-q').textContent=pilotQ(lang);
+  document.querySelectorAll('#types span').forEach((n,i)=>n.textContent=s.types[i]);
+  ['fr','en'].forEach(v=>$(v).setAttribute('aria-pressed',String(lang===v)));
+  if(pilotChoice){$('pilot-answer').value=pilotReply(pilotChoice,lang);$('pilot-status').textContent=s.pilotManual}if(state)status(state.key,state.error,state.field);render();if(typeof syncChat==='function')syncChat();
+}
+CURRENCIES.forEach(v=>{const o=element('option',v);o.value=v;$('currency').append(o)});
+L.fr.types.forEach((_,i)=>{const label=element('label'),input=element('input');input.type='radio';input.name='vehicle';input.value=i;input.checked=i===9;label.append(input,element('span'));$('types').append(label)});
+['fr','en'].forEach(v=>$(v).addEventListener('click',()=>{lang=v;generation++;try{localStorage.setItem('enginescan.lang',v)}catch{}apply()}));
+function fields(r){$('listing').value=r.listing;$('price').value=r.price;$('currency').value=r.currency;$('country').value=r.country;$('comparables').value=r.comp;$('types').querySelectorAll('input')[r.type].checked=true;$('compare-options').open=!!r.comp}
+$('country').addEventListener('change',()=>{const cc=marketCountry($('country').value);if(cc&&!$('price').value.trim()&&['USD','EUR'].includes($('currency').value))$('currency').value=cc==='US'?'USD':'EUR';});
+function data(){return {autoType:!pickedType,type:Number(document.querySelector('input[name=vehicle]:checked').value),listing:$('listing').value.trim(),price:$('price').value,currency:$('currency').value,country:$('country').value.trim(),comp:$('comparables').value,demo:false}}
+function finish(r){
+ generation++;current=r;r.ids=findIds(r.listing);if(!r.demo)enrichIds(r);resetPilot(!r.demo);if(!r.demo&&window.ecTrack)window.ecTrack.scan(r);
+ if(!r.demo&&!r.median&&r.mismatch===null&&(r.type===0||r.type===9)){
+  if(marketCountry(r.country)){r.marketState='marketLoading';enrichMarket(r);}
+  else if(!r.country&&r.type===0)r.marketState='marketCountry';
+ }
+ render();status('ready');$('report-title').focus();$('report').scrollIntoView({block:'start'});
+}
+$('example').addEventListener('click',()=>{importVersion++;finish(inspect(DEMO))});
+$('clear').addEventListener('click',()=>{importVersion++;generation++;current=null;resetPilot(false);pickedType=false;fields({type:9,listing:'',price:'',currency:'EUR',country:'',comp:''});render();status('reset');$('listing').focus()});
+let importVersion=0;
+function invalidate(e){importVersion++;if(e.target.name==='vehicle')pickedType=true;if(!e.target.matches('input,textarea,select'))return;if(current){generation++;current=null;resetPilot(false);render();status('stale')}else if(state?.error||state?.key==='reset')status()}
+$('form').addEventListener('input',invalidate);$('form').addEventListener('change',invalidate);
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const seq=++importVersion, input=data();let r=inspect(input);
+ const candidate=r.error==='linkOnly'&&importCandidate(input.listing);
+ if(candidate&&location.protocol==='https:'){
+  status('importWait');
+  try{
+   const response=await fetch('/api/listing-import',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:candidate}),signal:AbortSignal.timeout(6500)});
+   if(!response.ok)throw Error();
+   const x=await response.json();if(seq!==importVersion)return;
+   if(x.code!=='ok'||typeof x.listing!=='string'||!CURRENCIES.includes(x.currency)||!x.country||!importCandidate(x.source||''))throw Error();
+   const keepMarket=!!input.country, keepPrice=!!input.price.trim();
+   if(keepMarket&&marketCountry(input.country)!==marketCountry(x.country)){status('importMarket',true,'listing');$('listing').focus();return}
+   const amount=typeof x.price==='number'&&Number.isFinite(x.price)&&x.price>0?String(x.price):'';
+   r=inspect({...input,listing:x.listing,price:keepPrice?input.price:(keepMarket&&input.currency!==x.currency?'':amount),country:keepMarket?input.country:x.country,currency:keepPrice||keepMarket?input.currency:x.currency});
+   if(!r.error)r.importSource=importCandidate(x.source);
+  }catch{if(seq===importVersion){status('importMiss',true,'listing');$('listing').focus();}return}
+ }
+ if(r.error){if(r.field==='comparables')$('compare-options').open=true;status(r.error,true,r.field);$(r.field).focus();return}
+ finish(r);
+});
+async function copyOutput(seller=false){
+  if(!current)return;const r=current,s=L[lang],issued=generation;
+  const ac=repairCase(r);
+  const content=seller?sellerMessage(r):[s.report,r.demo?s.demo:null,s.types[r.type]+(r.country?' • '+r.country:''),...groups(r).flatMap(([k,v])=>['',k,...v.map(x=>'• '+x)]),...(ac?['',REPAIR[lang].title,...repairLines(r,ac)]:[]),'',s.fine].filter(x=>x!==null).join('\n');
+  try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(content);if(issued==generation)$('copy-status').textContent=s.copied}
+  catch{if(issued!==generation)return;const x=$('copy-text');x.value=content;x.hidden=false;x.focus();x.select();$('copy-status').textContent=s.manual}
+}
+$('pilot-yes').addEventListener('click',()=>choosePilot('yes'));
+$('pilot-no').addEventListener('click',()=>choosePilot('no'));
+$('copy').addEventListener('click',()=>copyOutput());
+$('copy-seller').addEventListener('click',()=>copyOutput(true));
+let chatActive=false, chatBusy=false, chatCode='chatCheck', chatInput=null, chatMessages=[], chatVersion=0;
+function syncChat(){
+ $('chat').hidden=chatCode==='chatOff';
+ $('chat-status').textContent=chatCode?L[lang][chatCode]:'';
+ $('chat-start').disabled=!chatActive||chatBusy;
+ $('chat-send').disabled=chatBusy;$('chat-finish').disabled=chatBusy;
+}
+function appendChat(who,value){
+ const li=element('li');li.append(element('strong',L[lang][who]+': '),document.createTextNode(value));$('chat-log').append(li);
+}
+function discardChat(warn=false){
+ chatVersion++;chatInput=null;chatMessages=[];chatBusy=false;
+ $('chat-log').replaceChildren();$('chat-answer').value='';$('chat-answer-form').hidden=true;
+ chatCode=chatActive?(warn?'chatFresh':null):'chatOff';syncChat();
+}
+$('form').addEventListener('input',e=>{if(chatInput&&e.target.matches('input, textarea, select'))discardChat(true)});
+$('clear').addEventListener('click',()=>discardChat());
+async function chatTurn(answer='',finish=false){
+ if(!chatInput||chatBusy||!chatActive)return;
+ const v=chatVersion;
+ chatBusy=true;chatCode='chatWait';syncChat();
+ const messages=answer?[...chatMessages,{text:answer}]:chatMessages;
+ try{
+  const req=await fetch('/api/assistant',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...chatInput,language:lang,messages,finish}),signal:AbortSignal.timeout(23000)});
+  if(!req.ok)throw Error();
+  const response=await req.json();
+  if(v!==chatVersion)return;
+  if(answer){appendChat('chatBuyer',answer);chatMessages=messages;$('chat-answer').value='';}
+  if(response.question){appendChat('chatBot',response.question);chatMessages.push({text:response.question});$('chat-answer-form').hidden=false;$('chat-answer').focus();}
+  else{
+    const lines=[response.summary,...(response.unknowns?.length?['',L[lang].chatUnknown,...response.unknowns]:[]),...(response.sellerQuestions?.length?['',L[lang].chatSeller,...response.sellerQuestions]:[])];
+    appendChat('chatBot',lines.join(String.fromCharCode(10)));$('chat-answer-form').hidden=true;
+  }
+  chatCode=null;
+ }catch{if(v===chatVersion)chatCode='chatError';}
+ finally{if(v===chatVersion){chatBusy=false;syncChat();}}
+}
+$('chat-start').addEventListener('click',()=>{
+ const d=data();if(d.listing.length<20){chatCode='chatListing';syncChat();$('listing').focus();return;}
+ discardChat();const identified=identifyType(clean(d.listing).toLowerCase());
+ chatInput={listing:d.listing,category:L.en.types[d.type===9&&identified!==null?identified:d.type]};chatTurn();
+});
+$('chat-answer-form').addEventListener('submit',e=>{e.preventDefault();const answer=$('chat-answer').value.trim();if(answer)chatTurn(answer);});
+$('chat-finish').addEventListener('click',()=>chatTurn('',true));
+if(location.protocol==='http:'||location.protocol==='https:'){
+ fetch('/api/assistant',{cache:'no-store',signal:AbortSignal.timeout(3500)}).then(r=>r.ok?r.json():null).then(v=>{chatActive=v?.active===true;chatCode=chatActive?null:'chatOff';syncChat();}).catch(()=>{chatCode='chatOff';syncChat();});
+}else{chatCode='chatOff';}
+
+apply();
+</script>
+<script>
+/* Pay test: counts visits, scans, the "would you pay 4,99 €" answer and optional emails.
+   One record per signed-in visitor in visitors/<their id>; only the owner can read them. */
+(function(){
+'use strict';
+const T={fr:{lbl:'Laissez votre email pour avoir le rapport complet en premier (facultatif)',save:'Me prévenir',ok:'C’est noté. On vous écrit dès que le rapport complet est prêt.',bad:'Cet email ne semble pas valide. Vérifiez-le et réessayez.',fail:'Impossible d’enregistrer pour l’instant. Réessayez dans un moment.',title:'Paieraient-ils ? (visible par vous seul)',sub:'Résultats du test de prix, mis à jour en direct.',vis:'visiteurs',scans:'ont lancé un contrôle',yes:'ont dit oui à 4,99 €',no:'ont dit non',em:'ont laissé un email',guide:'Repère : si au moins 3 personnes sur 10 qui ont lancé un contrôle disent oui à 4,99 €, le prix tient. En dessous de 1 sur 10 après 50 contrôles, changez le prix ou l’offre.',copy:'Copier les emails',copied:'Emails copiés.',cols:['Email','Véhicule','Réponse','Date'],wait:'Les résultats ne sont pas encore joignables.'},
+en:{lbl:'Leave your email to get the full report first (optional)',save:'Notify me',ok:'Saved. We will write when the full report is ready.',bad:'That email doesn’t look right. Check it and try again.',fail:'We couldn’t save that just now. Try again in a moment.',title:'Would they pay? (only you see this)',sub:'Live results of the price test.',vis:'visitors',scans:'ran a check',yes:'said yes at €4.99',no:'said no',em:'left an email',guide:'Rule of thumb: if 3 in 10 people who ran a check say yes at €4.99, the price holds. Under 1 in 10 after 50 checks, change the price or the offer.',copy:'Copy emails',copied:'Emails copied.',cols:['Email','Vehicle','Answer','Date'],wait:'Results can’t be reached yet.'}};
+const $=id=>document.getElementById(id);
+const L=()=>T[document.documentElement.lang==='en'?'en':'fr'];
+const typeName=t=>{try{const n=document.querySelectorAll('#types label')[t];return n?n.textContent.trim():String(t)}catch(e){return String(t)}};
+let db=null,me=null,owner=false,row=null,q=Promise.resolve(),rows=[];
+function save(fields){q=q.then(()=>{if(!db||!me||owner)return owner;const now=new Date().toISOString();const body=Object.assign({},row||{first_seen:now,visits:0,scans:0},fields,{last_seen:now});return db.doc('visitors/'+me).set(body).then(()=>{row=body;return true},()=>false)});return q}
+function text(){const s=L();$('pt-email-lbl').textContent=s.lbl;$('pt-email-save').textContent=s.save;if(!$('pt-score').hidden)render()}
+window.ecTrack={
+ scan(r){save({scans:((row&&row.scans)||0)+1,vehicle:typeName(r&&r.type)})},
+ pilot(choice,r){save({pilot:choice,price:typeof pilotPrice==='function'?pilotPrice('en'):'4.99 EUR',vehicle:typeName(r&&r.type)});if(choice==='yes'){$('pt-email').hidden=false;$('pt-email-status').textContent=''}else{$('pt-email').hidden=true}}
+};
+$('pt-email-save').addEventListener('click',()=>{const v=$('pt-email-in').value.trim(),s=L(),st=$('pt-email-status');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){st.textContent=s.bad;return}
+ save({email:v}).then(ok=>{st.textContent=ok?s.ok:s.fail;if(ok)$('pt-email-save').disabled=true})});
+function cell(tr,tag,txt){const c=document.createElement(tag);c.textContent=txt;c.style.cssText='text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--line)';tr.appendChild(c)}
+function render(){const s=L();$('pt-score-title').textContent=s.title;$('pt-score-sub').textContent=s.sub;$('pt-score-guide').textContent=s.guide;$('pt-copy').textContent=s.copy;
+ const n=rows.length,sc=rows.filter(r=>r.scans>0).length,y=rows.filter(r=>r.pilot==='yes').length,no=rows.filter(r=>r.pilot==='no').length,em=rows.filter(r=>r.email);
+ const tiles=$('pt-tiles');tiles.textContent='';[[n,s.vis],[sc,s.scans],[y,s.yes],[no,s.no],[em.length,s.em]].forEach(([v,l])=>{const d=document.createElement('div');d.className='card';const b=document.createElement('strong');b.textContent=v;b.style.cssText='display:block;font-size:2rem;line-height:1';const p=document.createElement('span');p.className='muted';p.textContent=l;d.append(b,p);tiles.appendChild(d)});
+ const t=$('pt-table');t.textContent='';const h=document.createElement('tr');s.cols.forEach(c=>cell(h,'th',c));t.appendChild(h);
+ em.slice().sort((a,b)=>String(b.last_seen).localeCompare(String(a.last_seen))).forEach(r=>{const tr=document.createElement('tr');[r.email,r.vehicle||'',r.pilot||'',String(r.last_seen||'').slice(0,10)].forEach(x=>cell(tr,'td',x));t.appendChild(tr)});
+ $('pt-copy').onclick=()=>{const v=em.map(r=>r.email).join('\n');if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>{$('pt-copy-status').textContent=s.copied}).catch(()=>{})}}
+function startOwner(){$('pt-score').hidden=false;render();const tm=setTimeout(()=>{$('pt-score-sub').textContent=L().wait},10000);
+ db.collection('visitors').onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(tm);rows=snap.docs.map(d=>d.data()||{});render()},()=>{clearTimeout(tm);$('pt-score-sub').textContent=L().wait})}
+new MutationObserver(text).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});text();
+// On the public website (no window.claude): same records, sent to /api/pay-test with a random id kept in this browser.
+if(!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol)){
+ const K='enginescan.pt';let saved=null;try{saved=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+ if(!saved||typeof saved.id!=='string'||!/^[a-z0-9-]{8,64}$/.test(saved.id))saved={id:(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+'-'+Date.now()).toLowerCase(),row:null};
+ me=saved.id;row=saved.row;
+ db={doc:()=>({set:body=>{const out={id:me};['visits','scans','vehicle','pilot','price','email'].forEach(k=>{if(body[k]!=null)out[k]=body[k]});
+  return fetch('/api/pay-test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(out),signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('save');try{localStorage.setItem(K,JSON.stringify({id:me,row:body}))}catch(e){}})}})};
+ save({visits:((row&&row.visits)||0)+1});
+}
+if(window.claude&&window.claude.use){Promise.all([window.claude.use('db'),window.claude.use('user')]).then(([d,u])=>{db=d;if(!db||!u)return;return Promise.all([u.isOwner(),u.id()]).then(([o,id])=>{owner=!!o;me=id;if(owner){startOwner();return}if(!me)return;return db.doc('visitors/'+me).get().then(x=>{row=x.exists?Object.assign({},x.data()):null;return save({visits:((row&&row.visits)||0)+1})})})}).catch(()=>{})}
+})();
+</script>
+<script>
+(function(){const cur=document.getElementById('currency'),ad=document.getElementById('listing');if(!cur||!ad)return;let picked=false;
+cur.addEventListener('change',e=>{if(e.isTrusted)picked=true});
+document.getElementById('clear').addEventListener('click',()=>{picked=false});
+ad.addEventListener('input',()=>{if(picked)return;const t=ad.value;const m=[['USD',/\$|\bUSD\b/i],['GBP',/£|\bGBP\b/i],['MAD',/\b(?:MAD|DH|dhs?|dirhams?)\b/i],['CHF',/\bCHF\b/],['EUR',/€|\bEUR\b|\beuros?\b/i]].find(([,r])=>r.test(t));if(m&&[...cur.options].some(o=>o.value===m[0])&&cur.value!==m[0])cur.value=m[0]});})();
+</script>
