@@ -1,12 +1,14 @@
-// Scores the AI scan (/api/scan) on all 135 test ads: what it catches, what it misses, and false alarms.
+// Scores the AI scan (/api/scan) on all 150 test ads: what it catches, what it misses, and false alarms.
 // Needs a running server with ANTHROPIC_API_KEY set, for example the live site:
 //   node test/ai-eval.mjs https://enginescan.pages.dev
-// Each ad is one Claude call (about 135 calls; with claude-haiku-5-5 that is a few US cents in total).
+// Each ad is one Claude call (about 150 calls; with claude-haiku-5-5 that is a few US cents in total).
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const base = (process.argv[2] || "http://127.0.0.1:8788").replace(/\/$/, "");
 const TYPES = ["Car", "Motorbike", "Motocross", "Jet ski", "Buggy / SxS", "Quad / ATV", "Scooter", "Boat", "Van / truck", "Other", "Bicycle", "E-bike", "Electric kick scooter", "Motorhome / caravan", "Snowmobile"];
-const sets = { tuning: require("./ads/corpus.cjs"), holdout: require("./ads/holdout.cjs"), fresh: require("./ads/fresh.cjs") };
+const all = { tuning: require("./ads/corpus.cjs"), holdout: require("./ads/holdout.cjs"), fresh: require("./ads/fresh.cjs"), scams: require("./ads/scams.cjs") };
+// Optional 3rd argument: one set name (tuning, holdout, fresh or scams) to run only that set.
+const sets = process.argv[3] ? { [process.argv[3]]: all[process.argv[3]] } : all;
 const per = {};
 const problems = [];
 for (const [name, ads] of Object.entries(sets)) {

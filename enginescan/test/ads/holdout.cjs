@@ -2,7 +2,7 @@
 // Many are clean ads full of negations ("jamais tombé en panne", "rien à changer") to catch false alarms.
 module.exports=[
 {t:0,p:'145000',x:[],a:`Peugeot 3008 2018, jamais tombée en panne, rien à changer, pneus neufs. Pas de crédit, non gagée, carte grise à mon nom. Je peux vous montrer les factures.`},
-{t:0,p:'89000',c:['120000','125000','130000'],x:['low','transfer','dep'],a:`Kia Sportage 2017 très propre. Je travaille à Dubaï, mon cousin vous fera voir les photos. Réservation avec 3000 dh sur mon compte puis livraison à domicile.`},
+{t:0,p:'89000',c:['120000','125000','130000'],x:['low','transfer','dep','remote'],a:`Kia Sportage 2017 très propre. Je travaille à Dubaï, mon cousin vous fera voir les photos. Réservation avec 3000 dh sur mon compte puis livraison à domicile.`},
 {t:1,p:'52000',x:[],a:`Moto Triumph Street Triple 2018, aucune chute, aucun problème, entretien à jour, papiers en règle. Visible à Kénitra.`},
 {t:1,p:'30000',x:['nopapers','urgent'],a:`motor yamaha r6 2012 bla papiers, prix nhaa2i, khassni lflous lyoum.`},
 {t:2,p:'25000',x:[],a:`Moto cross Yamaha YZ 125 2019, moteur refait avec facture, rien à prévoir, essai sur place.`},
