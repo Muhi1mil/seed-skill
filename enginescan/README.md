@@ -6,6 +6,7 @@ This folder runs EngineScan as a normal public website on Cloudflare Pages, usin
 - **AI chat** (`/api/assistant`). Claude interviews the buyer and writes the questions to send the seller. A daily cap keeps the cost down.
 - **Read an ad from its link** (`/api/listing-import`). Works for leboncoin, La Centrale and mobile.de.
 - **Automatic prices** (`/api/market-data` for France and Germany, `/api/us-market-data` for the US). These are open data, cached for 6 hours.
+- **AI reading of each ad** (`/api/scan`). Claude (`claude-haiku-5-5` by default) catches what the keyword rules miss: Darija, typos, negations and indirect scams. The page adds what it finds, quoting the ad's own words.
 - **Plate and chassis-number check** (`/api/vehicle-check`). It uses free official sources only (see below).
 - **Pay test** (`/api/pay-test`). It records visits, scans, the "would you pay" answer and optional emails. The results are on `/admin.html`, which is protected by a token.
 
@@ -46,6 +47,7 @@ Optional: to check UK plates, request a free DVLA Vehicle Enquiry API key at htt
 |---|---|
 | Hosting, database, price data | Free (Cloudflare free plan, open data) |
 | AI chat | About $0.02 a turn with `claude-opus-5-5`. `DAILY_CHAT_LIMIT=300` caps it at about $6 (60 MAD) a day. Set `ANTHROPIC_MODEL` to `claude-haiku-5-5` to pay much less. |
+| AI reading of each ad | Well under 1 US cent a scan with `claude-haiku-5-5`. `DAILY_SCAN_LIMIT=2000` caps it. Set `SCAN_MODEL` to change the model. |
 | Plate and VIN check | Free. The DVLA (UK) and NHTSA vPIC (VIN decoding) APIs cost nothing. `DAILY_LOOKUP_LIMIT` protects their free quotas. |
 
 If the chat sometimes can't reach the main model, it falls back to another one on its own (server-side fallbacks are switched on).
@@ -67,6 +69,7 @@ In every country, the site compares what the register says with the ad (make and
 ```sh
 npm run check   # type-check the functions
 npm test        # local end-to-end test with a fake Claude API and a local database, no account needed
+node test/ai-eval.mjs https://enginescan.pages.dev   # scores the real AI scan on the 135 test ads in test/ads (about 135 cheap calls)
 npm run dev     # local server on http://localhost:8788
 ```
 

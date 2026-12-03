@@ -7,6 +7,8 @@ export interface Env {
   ADMIN_TOKEN?: string;
   DVLA_API_KEY?: string;
   DAILY_LOOKUP_LIMIT?: string;
+  SCAN_MODEL?: string;
+  DAILY_SCAN_LIMIT?: string;
 }
 
 export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {

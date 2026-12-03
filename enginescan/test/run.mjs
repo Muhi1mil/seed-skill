@@ -15,6 +15,12 @@ const mock = createServer((req, res) => {
   req.on("end", () => {
     calls++;
     const sent = JSON.parse(body);
+    if (JSON.stringify(sent.system).includes("You read one used-vehicle ad")) {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ id: "msg_scan", type: "message", role: "assistant", model: sent.model, stop_reason: "end_turn", stop_sequence: null,
+        content: [{ type: "text", text: JSON.stringify({ vehicleType: "Car", signals: [{ key: "pending", quote: "lwra9 mazal" }, { key: "nope", quote: "x" }, { key: "pending", quote: "dup" }] }) }],
+        usage: { input_tokens: 10, output_tokens: 10 } }));
+    }
     const lastText = JSON.stringify(sent.messages.at(-1));
     const done = lastText.includes("Stop asking now");
     const out = done
@@ -96,6 +102,11 @@ try {
     assert.equal((await r.json()).plate.status, "not_configured");
     const v = await (await post("/api/vehicle-check", { vin: "WUAZZZGY5SA900123" })).json();
     assert.ok(["ok", "not_found", "unavailable"].includes(v.vin.status));
+  });
+  await check("AI scan returns clean signals with quotes", async () => {
+    const d = await (await post("/api/scan", { listing: "Tomobil Hyundai 2018, lwra9 mazal, 3arbon 5000 dh." })).json();
+    assert.deepEqual(d, { vehicleType: "Car", signals: [{ key: "pending", quote: "lwra9 mazal" }] });
+    assert.equal((await post("/api/scan", { listing: "short" })).status, 400);
   });
   await check("price data endpoints answer with CSV or a clean 502", async () => {
     for (const p of ["/api/market-data", "/api/us-market-data"]) {
