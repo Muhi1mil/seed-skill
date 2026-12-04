@@ -7,8 +7,8 @@ import { type Env, json, readJson, today } from "../_lib";
 // Default model: claude-haiku-5-5, made for classification and about 40x cheaper than Opus (well under 1 US cent a scan).
 
 export const SIGNALS = {
-  dep: "a deposit, advance or paid reservation: part of the price asked before the buyer has seen the vehicle (acompte, avance, 3arbon, réservation payante). Full payment before shipping is transfer, not dep",
-  remote: "the buyer cannot see or test the vehicle: the seller refuses or rules out a viewing or test ride, offers photos only, sells by shipping or delivery only (envoi uniquement, livraison seulement, shipping only), or the vehicle cannot be reached. Not when shipping is only offered as an option ('envoi possible'), and not just because the seller is abroad",
+  dep: "a deposit, advance, hold fee or paid reservation: only part of the price, or a fee, asked before the buyer has seen the vehicle (acompte, avance, arrhes, 3arbon, réservation payante, frais de réservation, 'pour bloquer', deposit to hold). Paying the full price before shipping or delivery is transfer, never dep",
+  remote: "the ad itself rules out seeing or testing the vehicle: no viewing, no test, photos only, buy on photos, the vehicle is locked away, held by a shipping or escrow company or otherwise impossible to inspect. Shipping or delivery after payment is transfer, not remote, unless the ad also says the vehicle cannot be seen. Not when shipping is only an option, and not just because the seller is abroad",
   nopapers: "missing papers: no registration, no carte grise, papers lost, no invoice or proof of purchase",
   damage: "damage or a mechanical problem the seller admits (crash, crack, leak, smoke, noise, part broken, needs repair)",
   urgent: "pressure to rush: urgent sale, cash only, firm or final price, must sell today",
@@ -16,7 +16,7 @@ export const SIGNALS = {
   customs: "imported vehicle or one arriving from another country, foreign plates (for example French or Spanish plates on a vehicle sold in Morocco), or customs clearance (dédouanement) done, pending or missing",
   nohist: "no service history, no maintenance book or invoices, maintenance unknown",
   gage: "a loan, lease, LOA/LLD or lien (gage) still on the vehicle, or a bank still involved",
-  transfer: "seller or vehicle abroad, money transfer (Western Union, Cash Plus, Wafacash, bank transfer before seeing), courier or shipping after payment, or a cover story such as a soldier on mission",
+  transfer: "seller or vehicle abroad (even when a relative shows it locally), money transfer (Western Union, MoneyGram, Cash Plus, Wafacash, gift cards, bank transfer before seeing), shipping or delivery by a courier or transport company after payment, or a cover story such as a soldier, doctor or engineer on mission",
   proc: "sale through a power of attorney (procuration, wakala) instead of the registered owner",
 } as const;
 type Key = keyof typeof SIGNALS;
@@ -35,9 +35,13 @@ Rules:
 - Ordinary sales words such as "à saisir", "bonne affaire" or "prix négociable" are not pressure; urgent needs a real rush or a hard condition.
 - A signal that the ad denies does not count ("pas d'accident", "non gagé", "aucune fuite", "rien à changer", "papiers en règle").
 - Only report what the text supports. For each signal, quote the exact words from the ad that show it (at most 12 words).
+- Keep dep, remote and transfer apart. "Paiement par virement puis livraison" is transfer only. "Envoyez 2000 dh pour bloquer, le reste à la livraison" is dep and transfer. "Pas de visite, envoi après paiement" is remote and transfer. "Je suis à l'étranger, mon frère vous la montre, paiement sur place" is transfer only.
+- An offer not to ask for money ("aucun acompte", "pas d'avance", "pas de paiement avant de l'avoir vu", "paiement sur place") is not dep. "Livraison possible après visite" is not remote.
+- customs: a vehicle registered or plated abroad, or brought in from another country (even if cleared since), counts; one being shipped in from abroad to the buyer counts too.
+- pending: papers being prepared or not issued yet (kaywjdo, katsayb, mazal ma wslat, en cours) counts.
 - vehicleType: the kind of vehicle, from the list. Use "Other" for tractors, forklifts and other machines.
   - Maxi-scooters and step-through scooters are "Scooter", whatever the engine size: Yamaha TMAX and XMAX, Honda Forza and SH, Vespa, Kymco, Piaggio MP3.
-  - "Quad / ATV" is ridden astride with handlebars; "Buggy / SxS" has side-by-side seats and a steering wheel (SSV, UTV, Polaris RZR, Can-Am Maverick). Known side-by-side models are "Buggy / SxS" even when a site files them under "ATVs": Polaris Ranger, RZR and General, Can-Am Commander, Maverick and Defender, Honda Pioneer and Talon, Yamaha Wolverine, RMAX and Viking, Kawasaki Teryx and Mule, Arctic Cat Prowler and Wildcat, CFMOTO ZForce and UForce. Otherwise, when the ad says quad, ATV, buggy or SSV, follow that word.
+  - "Quad / ATV" is ridden astride (Yamaha Raptor, Grizzly and YFZ, Can-Am Outlander and Renegade, Polaris Sportsman and Scrambler, Honda TRX, Suzuki LTR/KingQuad, Kymco MXU, TGB Blade and Target, Kawasaki KFX and Brute Force) with handlebars; "Buggy / SxS" has side-by-side seats and a steering wheel (SSV, UTV, Polaris RZR, Can-Am Maverick). Known side-by-side models are "Buggy / SxS" even when a site files them under "ATVs": Polaris Ranger, RZR and General, Can-Am Commander, Maverick and Defender, Honda Pioneer and Talon, Yamaha Wolverine, RMAX and Viking, Kawasaki Teryx and Mule, Arctic Cat Prowler and Wildcat, CFMOTO ZForce and UForce. Otherwise, when the ad says quad, ATV, buggy or SSV, follow that word.
   - Off-road competition bikes are "Motocross": motocross, enduro, trail racing models such as KTM EXC/SX, Husqvarna TE/FC, Yamaha YZ/WR, Honda CRF, Kawasaki KX, Beta RR, GasGas, Sherco.
   - A camper van or converted van (fourgon aménagé, van aménagé, camping-car, cellule, caravane) is "Motorhome / caravan", not "Van / truck".
 

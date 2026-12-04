@@ -6,9 +6,9 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const base = (process.argv[2] || "http://127.0.0.1:8788").replace(/\/$/, "");
 const TYPES = ["Car", "Motorbike", "Motocross", "Jet ski", "Buggy / SxS", "Quad / ATV", "Scooter", "Boat", "Van / truck", "Other", "Bicycle", "E-bike", "Electric kick scooter", "Motorhome / caravan", "Snowmobile"];
-const all = { tuning: require("./ads/corpus.cjs"), holdout: require("./ads/holdout.cjs"), fresh: require("./ads/fresh.cjs"), scams: require("./ads/scams.cjs") };
-// Optional 3rd argument: one set name (tuning, holdout, fresh or scams) to run only that set.
-const sets = process.argv[3] ? { [process.argv[3]]: all[process.argv[3]] } : all;
+const all = { tuning: require("./ads/corpus.cjs"), holdout: require("./ads/holdout.cjs"), fresh: require("./ads/fresh.cjs"), scams: require("./ads/scams.cjs"), fresh2: require("./ads/fresh2.cjs"), real: require("./ads/real.cjs") };
+// Optional 3rd argument: set names separated by commas (tuning, holdout, fresh, scams, fresh2, real) to run only those sets.
+const sets = process.argv[3] ? Object.fromEntries(process.argv[3].split(",").map((n) => [n, all[n]])) : all;
 const per = {};
 const problems = [];
 for (const [name, ads] of Object.entries(sets)) {
