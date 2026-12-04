@@ -2,22 +2,118 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Vérifiez une annonce de véhicule d’occasion avant de vous déplacer ou de payer.">
 <style>
-:root{color-scheme:light dark;--sky:#9cc9e6;--paper:#f6f8f4;--ink:#102236;--sub:#374d60;--accent:#a63811;--orange:#f96d35;--line:#718694;--soft:#e7eff3}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sky:#101f2e;--paper:#172a3a;--ink:#e8f3fa;--sub:#b6cad9;--accent:#ffab85;--line:#68839a;--soft:#20384b}}:root[data-theme=dark]{--sky:#101f2e;--paper:#172a3a;--ink:#e8f3fa;--sub:#b6cad9;--accent:#ffab85;--line:#68839a;--soft:#20384b;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:58rem;margin:auto;padding:1rem max(1rem,env(safe-area-inset-right)) 3rem max(1rem,env(safe-area-inset-left));display:grid;gap:1.4rem}.top,.actions,.chips{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.top{justify-content:space-between}.eyebrow,.tag{font:700 .78rem/1.25 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}.title{font:italic 950 clamp(2.25rem,10.5vw,7rem)/.95 Impact,'Arial Narrow',system-ui,sans-serif;letter-spacing:-.045em;margin:.5rem 0}.title span{color:var(--accent)}.stripe{height:.9rem;background:linear-gradient(165deg,transparent 32%,var(--orange) 33% 66%,var(--ink) 67%);margin:.6rem 0 1rem}.panel{background:var(--paper);border:1px solid var(--ink);border-radius:.3rem;padding:clamp(.85rem,3vw,1.7rem);box-shadow:4px 4px var(--ink);min-width:0}h2,h3,p{margin:0 0 .65rem}h3{font-size:1rem}.next-card{grid-column:1/-1;border-left:.35rem solid var(--orange)}h2{font-size:1.4rem;line-height:1.15}.muted,small{color:var(--sub)}small{display:block}.tag{display:inline-block;background:var(--ink);color:var(--paper);padding:.3rem .55rem;margin-bottom:.75rem;transform:skew(-8deg)}fieldset{border:0;margin:0;padding:0;min-inline-size:0}legend,label{font-weight:700}input,textarea,select,button{font:inherit}input:not([type=radio]),textarea,select{width:100%;min-width:0;display:block;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:.3rem;padding:.58rem;margin:.25rem 0}textarea{min-height:7.5rem;resize:vertical}button,.chips label{min-height:2.75rem;border:1px solid var(--ink);border-radius:.2rem;background:var(--paper);color:var(--ink);padding:.45rem .75rem;cursor:pointer;font-weight:700;display:inline-flex;align-items:center}.chips label{background:var(--soft);gap:.4rem;white-space:nowrap}.chips input{margin:0;accent-color:var(--accent)}.chips label:has(:checked),button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.primary{background:var(--orange);color:#111b26;border-width:2px}.formgrid,.reportgrid,.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1.15rem}.formgrid{grid-template-columns:1.15fr .75fr 1.3fr}.field{margin:.85rem 0}.field>*{min-width:0}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.error{color:var(--accent);font-weight:750}.pill{display:inline-block;background:var(--soft);border-left:.35rem solid var(--orange);padding:.45rem .65rem;margin:.2rem 0 .65rem}.card{padding:.7rem;background:var(--soft);border-radius:.25rem}.card ul{padding-left:1.25rem;margin:0}.card li+li{margin-top:.4rem}details{margin:1rem 0}summary{cursor:pointer;font-weight:700}#status,#copy-status{min-height:1.5em;margin:.55rem 0 0}output{display:block}#chat-log li{white-space:pre-line;margin:.7rem 0}[hidden]{display:none!important}@media(max-width:36rem){.formgrid{grid-template-columns:1fr 1fr}.formgrid>div:last-child{grid-column:1/-1}.reportgrid{grid-template-columns:1fr}.plans{grid-template-columns:1fr 1fr}}@media(max-width:22rem){.formgrid,.plans{grid-template-columns:1fr}}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(97.4% 0.005 230) · accent: oklch(68% 0.18 42) · display: the EngineScan wordmark (brand, Impact italic) · body: system-ui
+ * nav: kept (wordmark and FR/EN) · signature: the check sheet, listing beside the vehicle types with the action in view · states: idle, invalid, report, example, chat off
+ * axes: tinted-paper/system-sans/orange · posture: workbench · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H4 E4 S4 R5 V3 · weakest: P, kept the brand sky, navy and orange and let the check sheet lead instead of adding a pitch */
+/* Hallmark · waive 38iii · the coloured word is the brand logo, used in the deck and the site, shown once in the header · the two-colour EngineScan wordmark is the brand, not a styled heading */
+/* Hallmark · waive 72 · the text it measures is the closed "comparables" disclosure, laid out but not painted · nothing crowds the form panel on screen */
+/* Hallmark · dropped the eyebrow "Véhicules d’occasion • Avant achat" and the diagonal stripe · gates 54, 63 and 47c name them, and the lead line already says what the page is for */
+:root{color-scheme:light dark;
+--sky:#9cc9e6;--paper:#f3f7f9;--surface:#fcfdfd;--ink:#102236;--sub:#3b4f62;--rule:#d3dee5;--line:#6f8493;--accent:#a63811;--orange:#f96d35;--orange-2:#ec5f27;--on-orange:#111b26;--soft:#e7f0f5;--tint:#fde8de;--focus:#1b5fa6;
+--shadow:0 1px 2px rgb(16 34 54/.06);
+--font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-mark:Impact,"Arial Narrow",system-ui,sans-serif;
+--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;
+--radius:12px;--gutter:max(var(--space-md),env(safe-area-inset-left),env(safe-area-inset-right));--pad-panel:clamp(var(--space-md),3.2vw,32px);--radius-s:7px;--dur:120ms;--ease:cubic-bezier(.16,1,.3,1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sky:#132637;--paper:#0d1823;--surface:#152738;--ink:#e8f3fa;--sub:#b6cad9;--rule:#2a4356;--line:#7792a8;--accent:#ffab85;--orange-2:#ff8a5c;--soft:#1e3548;--tint:#3a2418;--focus:#8cc8ff;--shadow:none}}
+:root[data-theme=dark]{color-scheme:dark;--sky:#132637;--paper:#0d1823;--surface:#152738;--ink:#e8f3fa;--sub:#b6cad9;--rule:#2a4356;--line:#7792a8;--accent:#ffab85;--orange-2:#ff8a5c;--soft:#1e3548;--tint:#3a2418;--focus:#8cc8ff;--shadow:none}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--font-body);overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+::selection{background:var(--tint);color:var(--ink)}
+main{max-width:72rem;margin:0 auto;padding:0 var(--gutter) var(--space-2xl);display:grid;gap:var(--space-lg)}
+header{background:var(--sky);box-shadow:0 0 0 100vmax var(--sky);clip-path:inset(0 -100vmax);padding:var(--space-md) 0 var(--space-lg);margin-bottom:var(--space-2xs)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:var(--space-md)}
+.title{margin:0;font:italic 900 clamp(2.4rem,5vw,3.6rem)/1 var(--font-mark);font-synthesis:style;letter-spacing:-.015em;color:var(--ink);overflow-wrap:break-word;min-width:0}
+.title span{color:var(--accent)}
+.lead{font-size:1.2rem;line-height:1.45;max-width:44ch;margin:var(--space-md) 0 0;text-wrap:pretty}
+.lang{display:inline-flex;gap:var(--space-2xs);padding:var(--space-2xs);border:1px solid var(--ink);border-radius:999px;background:var(--surface);flex:none}
+.lang button{min-height:2.25rem;min-width:2.75rem;padding:0 var(--space-sm);border:0;border-radius:999px;background:transparent}
+.lang button:hover{background:var(--soft)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+h2,h3,p{margin:0 0 var(--space-sm)}
+h2,.tag{font-size:1.375rem;line-height:1.2;letter-spacing:-.01em;font-weight:700;text-wrap:balance;margin-bottom:var(--space-md)}
+h3{font-size:1rem;line-height:1.3;text-wrap:balance}
+.muted{color:var(--sub)}
+small{display:block;color:var(--sub);font-size:.875rem;line-height:1.45;margin-top:var(--space-2xs)}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);color:var(--ink);box-shadow:var(--shadow);padding:var(--pad-panel);min-width:0}
+fieldset{border:0;margin:0;padding:0;min-inline-size:0}
+legend,label{display:block;font-weight:650}
+legend{padding:0;margin-bottom:var(--space-xs)}
+input,textarea,select,button{font:inherit}
+input:not([type=radio]),textarea,select{width:100%;min-width:0;display:block;min-height:2.75rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--radius-s);padding:.55rem .75rem;margin:var(--space-2xs) 0 0;transition:border-color var(--dur) var(--ease)}
+textarea{min-height:9.5rem;resize:vertical;line-height:1.5}
+input:not([type=radio]):hover,textarea:hover,select:hover{border-color:var(--ink)}
+[aria-invalid=true]{border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:1px}
+input:disabled,textarea:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+.field{margin:var(--space-md) 0 0}.field>*{min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-xs)}
+.chips label{display:flex;align-items:center;gap:var(--space-xs);min-height:2.5rem;padding:var(--space-xs) var(--space-sm);border:1px solid var(--rule);border-radius:var(--radius-s);background:var(--surface);font-weight:600;line-height:1.25;cursor:pointer;white-space:nowrap;transition:border-color var(--dur) var(--ease),background-color var(--dur) var(--ease)}
+.chips label:hover{border-color:var(--line)}
+.chips label:has(:checked){background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chips label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.chips input{margin:0;flex:none;accent-color:var(--orange)}
+.chips input:focus-visible{outline:none}
+.formgrid,.reportgrid,.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-md) var(--space-lg)}
+.formgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.75fr) minmax(0,1.3fr);margin-top:var(--space-md)}
+details{margin:var(--space-md) 0 0}
+summary{cursor:pointer;font-weight:650;width:fit-content;border-radius:var(--radius-s)}
+summary:hover{color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;margin-top:var(--space-lg)}
+button{min-height:2.75rem;padding:.5rem 1.1rem;border:1px solid var(--ink);border-radius:var(--radius-s);background:var(--surface);color:var(--ink);font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;transition:background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+button:hover{background:var(--soft)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.primary{background:var(--orange);border-color:var(--orange);color:var(--on-orange)}
+.primary:hover{background:var(--orange-2);border-color:var(--orange-2)}
+#clear{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:.2em}
+#clear:hover{color:var(--accent)}
+.error{color:var(--accent);font-weight:650}
+#status,#copy-status{min-height:1.55em;margin:var(--space-sm) 0 0}
+output{display:block}
+#report{scroll-margin-top:var(--space-md)}
+#report h2{font-size:1.6rem}
+.pill{display:inline-block;background:var(--tint);color:var(--accent);font-weight:650;font-size:.875rem;padding:var(--space-2xs) var(--space-sm);border-radius:999px;margin:0 0 var(--space-sm)}
+.reportgrid{gap:var(--space-sm);margin:var(--space-md) 0 var(--space-lg)}
+.card{padding:var(--space-md);background:var(--soft);color:var(--ink);border-radius:var(--radius-s);min-width:0}
+.card h3{margin-bottom:var(--space-xs)}
+.card ul{padding-left:1.15rem;margin:0}.card li+li{margin-top:var(--space-xs)}
+.card li::marker{color:var(--sub)}
+.next-card{grid-column:1/-1;background:var(--tint);color:var(--ink);font-size:1.0625rem}
+.next-card h3{font-size:1.125rem}
+.plans{gap:var(--space-sm);margin-bottom:var(--space-md)}
+#chat-log{list-style:none;padding:0;margin:0}
+#chat-log li{white-space:pre-line;padding:var(--space-sm) 0;border-top:1px solid var(--rule)}
+noscript{display:block;padding:var(--space-md);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius)}
+[hidden]{display:none!important}
+@media(min-width:64rem){
+#form{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);column-gap:var(--space-xl);grid-template-areas:"title types" "listing types" "fields types" "compare types" "actions types" "status types";grid-template-rows:auto auto auto auto auto 1fr;align-items:start}
+#form>h2{grid-area:title}#form>.field{grid-area:listing;margin-top:0}#form>.formgrid{grid-area:fields}#form>details{grid-area:compare}#form>.actions{grid-area:actions}#form>#status{grid-area:status}
+#form>fieldset{grid-area:types;padding-left:var(--space-xl);border-left:1px solid var(--rule);align-self:stretch}
+#form>fieldset legend{float:left;width:100%;margin-bottom:var(--space-sm)}
+#types{clear:both}
+#form>.field textarea{min-height:8rem}
+}
+@media(max-width:63.99rem){#form>fieldset{margin-top:var(--space-md)}}
+@media(max-width:36rem){.formgrid{grid-template-columns:minmax(0,1fr) 7rem;align-items:end}.formgrid>div:last-child{grid-column:1/-1}.reportgrid{grid-template-columns:1fr}.plans{grid-template-columns:1fr}.chips label{min-height:2.375rem;font-size:.9375rem}.lead{font-size:1.0625rem}}
+@media(max-width:22rem){.formgrid,.plans{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
 </style>
 
 
 <main>
 <header>
-<div class="top"><span class="eyebrow" data-t="mark"></span><div role="group" aria-label="Langue / Language"><button type="button" id="fr" lang="fr" aria-pressed="true">FR</button> <button type="button" id="en" lang="en" aria-pressed="false">EN</button></div></div>
-<h1 class="title">Engine<span>Scan</span></h1><div class="stripe" aria-hidden="true"></div>
-<p data-t="tagline"></p>
+<div class="top"><h1 class="title">Engine<span>Scan</span></h1><div class="lang" role="group" aria-label="Langue / Language"><button type="button" id="fr" lang="fr" aria-pressed="true">FR</button> <button type="button" id="en" lang="en" aria-pressed="false">EN</button></div></div>
+<p class="lead" data-t="tagline"></p>
 </header>
 <form id="form" class="panel" novalidate>
 <h2 class="tag" data-t="formTitle"></h2>
-<fieldset><legend data-t="type"></legend><div class="chips" id="types"></div></fieldset>
 <div class="field"><label for="listing" data-t="listing"></label><textarea id="listing" maxlength="8000" aria-describedby="ad-hint" required></textarea><small id="ad-hint" data-t="adHint"></small></div>
+<fieldset><legend data-t="type"></legend><div class="chips" id="types"></div></fieldset>
 <div class="formgrid"><div><label for="price" data-t="price"></label><input id="price" maxlength="18" inputmode="decimal" type="text" autocomplete="off"></div>
 <div><label for="currency" data-t="currency"></label><select id="currency"></select></div>
 <div><label for="country" data-t="market"></label><input id="country" type="text" maxlength="80" autocomplete="off" list="market-options" aria-describedby="market-hint"><datalist id="market-options"><option value="France"></option><option value="Allemagne"></option><option value="États-Unis"></option><option value="Maroc"></option><option value="United States"></option></datalist><small id="market-hint" data-t="marketHint"></small></div></div>
