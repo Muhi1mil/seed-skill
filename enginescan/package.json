@@ -1,0 +1,22 @@
+{
+  "name": "enginescan",
+  "version": "1.0.0",
+  "description": "EngineScan: used-vehicle ad checker with AI chat, listing import, price benchmarks and a pay test",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "check": "tsc",
+    "db:init": "wrangler d1 execute enginescan --remote --file=schema.sql",
+    "deploy": "wrangler pages deploy public --project-name enginescan",
+    "test": "node test/run.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^3.114.17"
+  },
+  "private": true
+}
