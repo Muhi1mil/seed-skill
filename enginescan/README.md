@@ -46,7 +46,8 @@ Optional: to check UK plates, request a free DVLA Vehicle Enquiry API key at htt
 1. Test privately first, without publishing anything. Put the Claude key in a file named `.dev.vars` in this folder (`ANTHROPIC_API_KEY=...` on one line; git ignores this file), then run `npx wrangler d1 execute enginescan --local --file=schema.sql` once, `npm run dev`, and in a second window `node test/ai-eval.mjs http://127.0.0.1:8788`.
 2. Results on December 3, 2026, with `claude-haiku-5-5`: vehicle type right on 135 of the 135 original test ads, scam signals caught 165 of 167, and 12 extra warnings. Most of those 12 say "can't see the vehicle" on ads where the seller is abroad and ships after payment. The 15 scam ads in `test/ads/scams.cjs` (jet skis, quads, motocross, buggies), which were never used for tuning: 15/15 types, 24/24 signals, 5 extra warnings. On 58 real ads from Avito, Leboncoin, Marktplaats and Kijiji there were no wrong scam warnings after the fixes, but none of those real ads was a scam.
 3. On a small budget, set `ANTHROPIC_MODEL = "claude-haiku-5-5"` in `wrangler.toml` so the AI chat uses the cheaper model too, lower `DAILY_CHAT_LIMIT`, and add a lower `DAILY_SCAN_LIMIT` (default 2000 scans a day).
-4. Only then run `npm run deploy`. Until then nothing is public.
+4. December 4, 2026 prompt update (not measured yet): deposit, no-viewing and money-transfer warnings are now kept apart, so "seller abroad, ships after payment" raises only the transfer warning. Two new check-only sets: `test/ads/fresh2.cjs` (48 harder ads, 8 each for cars, motorbikes, motocross, jet skis, buggies and quads, written before the change) and `test/ads/real.cjs` (7 real scam texts published by Craigslist and Malmstrom AFB). Measure with `node test/ai-eval.mjs http://127.0.0.1:8788` as in step 1.
+5. Only then run `npm run deploy`. Until then nothing is public.
 
 ## Costs
 
@@ -76,7 +77,7 @@ In every country, the site compares what the register says with the ad (make and
 ```sh
 npm run check   # type-check the functions
 npm test        # local end-to-end test with a fake Claude API and a local database, no account needed
-node test/ai-eval.mjs https://enginescan.pages.dev   # scores the real AI scan on the 150 test ads in test/ads (about 150 cheap calls; add "scams" after the address to run only the 15 scam ads)
+node test/ai-eval.mjs https://enginescan.pages.dev   # scores the real AI scan on the 205 test ads in test/ads (about 205 cheap calls); add set names after the address to run only those, e.g. "fresh2,real"
 npm run dev     # local server on http://localhost:8788
 ```
 
